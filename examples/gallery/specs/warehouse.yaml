@@ -1,0 +1,28 @@
+title: Retail analytics on Google Cloud
+direction: LR
+icon_layout: above
+icon_size: 42
+wrap_width: 21
+graph_attr: {label: "", ranksep: 0.5, nodesep: 0.48, pad: 0.22, bgcolor: white}
+node_attr: {shape: plain, fontname: DejaVu Sans, fontsize: 12, fontcolor: "#193958"}
+edge_attr: {fontname: DejaVu Sans, fontsize: 10, color: "#426f95", fontcolor: "#375975", penwidth: 1.4}
+clusters:
+  - id: stream
+    label: Live orders
+    graph_attr: {bgcolor: "#edf6ff", color: "#88bbed", margin: 18}
+  - id: batch
+    label: Nightly inventory
+    graph_attr: {bgcolor: "#eaf9f3", color: "#7ac8b3", margin: 18}
+nodes:
+  - {id: orders, label: Pub/Sub, description: Order events, icon: gcp.analytics.PubSub, cluster: stream}
+  - {id: clean, label: Dataflow, description: Validate and enrich, icon: gcp.analytics.Dataflow, cluster: stream}
+  - {id: stock, label: Cloud Storage, description: Stock snapshots, icon: gcp.storage.GCS, cluster: batch}
+  - {id: load, label: BigQuery load job, description: Replace daily stock, icon: gcp.analytics.Bigquery, cluster: batch}
+  - {id: mart, label: BigQuery, description: Sales and availability, icon: gcp.analytics.Bigquery}
+  - {id: team, label: Analysts, description: Regional sales team, icon: onprem.client.Users}
+edges:
+  - {from: orders, to: clean, label: JSON}
+  - {from: clean, to: mart, label: Append}
+  - {from: stock, to: load, label: Parquet}
+  - {from: load, to: mart, label: Load}
+  - {from: mart, to: team, label: Query results}

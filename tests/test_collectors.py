@@ -193,8 +193,35 @@ def test_discover_files(tmp_path):
     (tmp_path / "irrelevant.txt").touch()
 
     found = discover_files(tmp_path)
-    # infra.tf.json matches both *.json and *.tf.json globs
-    assert len(found["json"]) == 2
+    assert found["json"] == [tmp_path / "data.json"]
     assert len(found["tfstate"]) == 1
     assert len(found["tfjson"]) == 1
     assert len(found["k8s"]) == 1
+
+
+def test_discovery_excludes_generated_and_dependency_trees(tmp_path):
+    output = tmp_path / "diagrams"
+    for name in ("diagrams", ".terraform", ".venv", ".git", "node_modules"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "hidden.json").touch()
+    (tmp_path / "inventory.json").touch()
+    assert discover_files(tmp_path, output_dir=output)["json"] == [tmp_path / "inventory.json"]
+
+
+@patch("agent_diagrams.collectors._run_json")
+def test_partial_aws_collection_preserves_inventory_and_reports_failed_operation(mock_run_json):
+    import subprocess
+
+    responses = _make_aws_responses()
+    responses[1] = subprocess.CalledProcessError(1, ["aws", "ec2", "describe-subnets"])
+    mock_run_json.side_effect = responses
+    graph = collect_from_aws_cli(profile="test", region="us-east-1")
+    assert any(n.id == "aws:s3:my-bucket" for n in graph.nodes)
+    assert any("describe-subnets" in message for message in graph.metadata["warnings"])
+
+
+@patch("agent_diagrams.collectors._run_json", side_effect=FileNotFoundError("kubectl"))
+def test_local_manifests_survive_unavailable_live_cluster(mock_run_json):
+    graph = collect_from_kubernetes([], True, [{"kind": "Service", "metadata": {"name": "api"}}])
+    assert len(graph.nodes) == 1
+    assert any("kubectl" in message for message in graph.metadata["warnings"])

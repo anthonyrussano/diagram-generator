@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> Packed : Payment received
+    Pending --> Cancelled : Cancel order
+    Packed --> Shipped : Carrier pickup
+    Shipped --> Delivered : Signed receipt
+    Shipped --> Attempted : No answer
+    Attempted --> Shipped : Retry
+    Attempted --> Returned : Attempts exhausted
+    Delivered --> [*]
+    Returned --> [*]
+    Cancelled --> [*]

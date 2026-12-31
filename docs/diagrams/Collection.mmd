@@ -1,0 +1,35 @@
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: Running
+    lg1: Stopped
+    lg2: Complete
+  }
+  class lg0 blue
+  class lg1 orange
+  class lg2 teal
+  s0: Select sources
+  s1: Run collectors
+  s2: Stop before writing
+  s3: Merge graphs and export
+  s4: Stop with partial output
+  s5: Write any blind spot reports
+  s6: Print node and edge counts
+  s7: Create ZIP
+  [*] --> s0
+  s0 --> s1: sources selected
+  s0 --> s2: no sources
+  s1 --> s2: no graph returned
+  s1 --> s3: at least one graph
+  s3 --> s4: optional export fails
+  s3 --> s5: exports complete
+  s5 --> s6: no ZIP
+  s5 --> s7: ZIP requested
+  s7 --> s6: archive saved
+  class s0 blue
+  class s1 blue
+  class s2 orange
+  class s3 blue
+  class s4 orange
+  class s5 blue
+  class s6 teal
+  class s7 blue

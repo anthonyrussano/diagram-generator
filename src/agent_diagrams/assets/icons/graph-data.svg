@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="192" height="192" role="img">
+  <title>GraphData</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#116592"/>
+  <g fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M29 19 17 40m18-21 12 21m-26 5h22"/>
+    <circle cx="32" cy="15" r="6" fill="#a5f3fc"/>
+    <circle cx="15" cy="45" r="6" fill="#a5f3fc"/>
+    <circle cx="49" cy="45" r="6" fill="#a5f3fc"/>
+  </g>
+</svg>

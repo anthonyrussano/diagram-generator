@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import base64
+import html
 import importlib
 import re
-import textwrap
 from pathlib import Path
 from typing import Callable
 
@@ -13,9 +13,11 @@ from agent_diagrams.icon_catalog import (
     resolve_node_icon,
 )
 from agent_diagrams.model import GraphData
+from .node_labels import DEFAULT_LABEL_WIDTH, detailed_label, wrap_graphviz_label
 
 try:
-    from diagrams import Diagram, Edge
+    import diagrams
+    from diagrams import Diagram, Edge, Node
     from diagrams.custom import Custom
     from diagrams.generic.blank import Blank
 
@@ -31,31 +33,6 @@ DEFAULT_GRAPH_ATTR = {
     "nodesep": "0.75",
     "pad": "0.4",
 }
-
-DEFAULT_LABEL_WIDTH = 20
-
-
-def wrap_graphviz_label(label: str, *, width: int = DEFAULT_LABEL_WIDTH) -> str:
-    """Wrap a display label without changing its source graph value.
-
-    Explicit line breaks are preserved and long tokens (for example IPv6
-    addresses or resource IDs) are split deterministically so labels stay
-    within the spacing reserved around fixed-size icon nodes.
-    """
-    if width < 1:
-        raise ValueError("Graphviz label width must be at least 1.")
-
-    wrapper = textwrap.TextWrapper(
-        width=width,
-        break_long_words=True,
-        break_on_hyphens=False,
-        replace_whitespace=True,
-        drop_whitespace=True,
-    )
-    wrapped_lines: list[str] = []
-    for line in label.split("\n"):
-        wrapped_lines.extend(wrapper.wrap(line) or [""])
-    return "\n".join(wrapped_lines)
 
 
 def _require_diagrams() -> None:
@@ -86,21 +63,37 @@ def load_icon_factory(icon_ref: str | None) -> Callable:
         return Blank
 
 
-def _resolve_icon(
-    kind: str,
-    label: str,
-    node_id: str,
+def icon_file(icon_ref: str) -> Path:
+    """Locate an installed Diagrams icon or a bundled asset without creating a node."""
+    path = resolve_asset_path(icon_ref)
+    if path is None:
+        factory = load_icon_factory(icon_ref)
+        if factory is Blank and icon_ref != "diagrams.generic.blank.Blank":
+            raise ValueError(f"Cannot load icon {icon_ref!r}")
+        if not getattr(factory, "_icon", None):
+            raise ValueError(f"Icon {icon_ref!r} has no image")
+        path = Path(diagrams.__file__).parent.parent / factory._icon_dir / factory._icon
+    if not path.is_file():
+        raise ValueError(f"Missing image for icon {icon_ref!r}: {path}")
+    return path
+
+
+def detailed_node(
+    title: str,
+    icon_ref: str | None,
     *,
-    explicit_icon: str | None = None,
+    attrs: dict[str, str],
+    description: str = "",
+    layout: str = "above",
+    size: int = 48,
+    width: int = DEFAULT_LABEL_WIDTH,
 ):
-    _require_diagrams()
-    icon_ref = resolve_node_icon(
-        kind,
-        label,
-        node_id,
-        explicit_icon=explicit_icon,
-    )
-    return load_icon_factory(icon_ref)
+    image = icon_file(icon_ref) if icon_ref else None
+    label = detailed_label(title, description, image, layout=layout, size=size, width=width)
+    options = attrs.copy()
+    # Tag our own table labels so draw.io can restore editable plain text and icons.
+    options.update(fixedsize="false", labelloc="c", dg_layout=layout)
+    return Node(label, **options)
 
 
 def unresolved_icon_nodes(graph: GraphData) -> list[dict[str, str]]:
@@ -129,7 +122,7 @@ def _inline_svg_image_refs(svg_path: Path) -> None:
         href = match.group(2)
         if href.startswith("data:"):
             return match.group(0)
-        icon_path = Path(href)
+        icon_path = Path(html.unescape(href))
         if not icon_path.is_file():
             return match.group(0)
 
@@ -152,6 +145,9 @@ def render_with_diagrams(
     output_format: str = "png",
     direction: str = "LR",
     title: str = "Infrastructure Diagram",
+    wrap_width: int = 32,
+    icon_layout: str = "above",
+    icon_size: int = 48,
 ) -> Path:
     _require_diagrams()
 
@@ -171,17 +167,21 @@ def render_with_diagrams(
         direction=direction,
         graph_attr=graph_attr,
     ):
-        for node in sorted_nodes:
+        for index, node in enumerate(sorted_nodes):
             explicit_icon = node.attrs.get("icon")
             if not isinstance(explicit_icon, str):
                 explicit_icon = None
-            icon_factory = _resolve_icon(
+            icon_ref = resolve_node_icon(
                 node.kind,
                 node.label,
                 node.id,
                 explicit_icon=explicit_icon,
             )
-            node_objs[node.id] = icon_factory(wrap_graphviz_label(node.label))
+            node_objs[node.id] = detailed_node(
+                node.label, icon_ref, description=node.description,
+                width=wrap_width, layout=icon_layout, size=icon_size,
+                attrs={"nodeid": f"dg_{index}", "shape": "plain" if icon_ref else "box"},
+            )
 
         for edge in sorted_edges:
             src = node_objs.get(edge.src)

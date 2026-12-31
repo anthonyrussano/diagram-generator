@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "project": "kubernetes",
+    "drawnBy": "diagram-gen",
+    "date": "",
+    "rev": "A"
+  },
+  "settings": {
+    "lettering": "technical",
+    "caps": false,
+    "grid": 20,
+    "route": "elbow"
+  },
+  "active": "s1",
+  "sheets": [
+    {
+      "id": "s1",
+      "number": "A-101",
+      "name": "kubernetes",
+      "unit": "px",
+      "nodes": [
+        {
+          "id": "n3",
+          "type": "box",
+          "x": 80,
+          "y": 80,
+          "w": 160,
+          "h": 80,
+          "label": "HorizontalPodAutoscaler/web",
+          "sub": ""
+        },
+        {
+          "id": "n4",
+          "type": "box",
+          "x": 80,
+          "y": 240,
+          "w": 160,
+          "h": 80,
+          "label": "Ingress/web",
+          "sub": ""
+        },
+        {
+          "id": "n7",
+          "type": "box",
+          "x": 340,
+          "y": 80,
+          "w": 160,
+          "h": 80,
+          "label": "Service/web",
+          "sub": ""
+        },
+        {
+          "id": "n2",
+          "type": "box",
+          "x": 600,
+          "y": 80,
+          "w": 160,
+          "h": 80,
+          "label": "Deployment/web",
+          "sub": ""
+        },
+        {
+          "id": "n1",
+          "type": "box",
+          "x": 860,
+          "y": 80,
+          "w": 160,
+          "h": 80,
+          "label": "ConfigMap/settings",
+          "sub": ""
+        },
+        {
+          "id": "n5",
+          "type": "box",
+          "x": 860,
+          "y": 240,
+          "w": 160,
+          "h": 80,
+          "label": "PersistentVolumeClaim/data",
+          "sub": ""
+        },
+        {
+          "id": "n6",
+          "type": "box",
+          "x": 860,
+          "y": 400,
+          "w": 160,
+          "h": 80,
+          "label": "Secret/credentials",
+          "sub": ""
+        },
+        {
+          "id": "n8",
+          "type": "box",
+          "x": 860,
+          "y": 560,
+          "w": 160,
+          "h": 80,
+          "label": "ServiceAccount/web",
+          "sub": ""
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "from": "n2",
+          "to": "n1",
+          "label": "reads",
+          "route": "elbow",
+          "arrow": "end",
+          "dashed": false
+        },
+        {
+          "id": "e2",
+          "from": "n2",
+          "to": "n5",
+          "label": "uses",
+          "route": "elbow",
+          "arrow": "end",
+          "dashed": false
+        },
+        {
+          "id": "e3",
+          "from": "n2",
+          "to": "n6",
+          "label": "reads",
+          "route": "elbow",
+          "arrow": "end",
+          "dashed": false
+        },
+        {
+          "id": "e4",
+          "from": "n2",
+          "to": "n8",
+          "label": "uses",
+          "route": "elbow",
+          "arrow": "end",
+          "dashed": false
+        },
+        {
+          "id": "e5",
+          "from": "n3",
+          "to": "n2",
+          "label": "scales",
+          "route": "elbow",
+          "arrow": "end",
+          "dashed": false
+        },
+        {
+          "id": "e6",
+          "from": "n4",
+          "to": "n7",
+          "label": "routes_to",
+          "route": "elbow",
+          "arrow": "end",
+          "dashed": false
+        },
+        {
+          "id": "e7",
+          "from": "n7",
+          "to": "n2",
+          "label": "selects",
+          "route": "elbow",
+          "arrow": "end",
+          "dashed": false
+        }
+      ]
+    }
+  ]
+}

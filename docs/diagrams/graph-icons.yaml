@@ -1,0 +1,90 @@
+title: Infrastructure collection and rendering
+direction: TB
+icon_layout: above
+icon_size: 46
+wrap_width: 28
+graph_attr:
+  label: ""
+  bgcolor: "#ffffff"
+  pad: "0.22"
+  ranksep: "0.52"
+  nodesep: "0.38"
+  splines: polyline
+node_attr:
+  shape: plain
+  fontname: DejaVu Sans
+  fontsize: "12"
+  fontcolor: "#183752"
+edge_attr:
+  tailport: s
+  headport: n
+  color: "#547591"
+  arrowsize: "0.72"
+  penwidth: "1.5"
+  fontname: DejaVu Sans
+  fontsize: "11"
+  fontcolor: "#334d68"
+
+nodes:
+  - id: aws
+    label: AWS CLI
+    description: Account inventory
+    icon: aws.devtools.CLI
+  - id: json
+    label: Existing graphs
+    description: JSON nodes and edges
+    icon: custom.workflow.Json
+  - id: terraform
+    label: Terraform
+    description: HCL, state or JSON
+    icon: onprem.iac.Terraform
+  - id: k8s
+    label: Kubernetes
+    description: YAML, Helm or kubectl
+    icon: k8s.ecosystem.Helm
+  - id: collectors
+    label: Source collectors
+    description: collectors.py
+    icon: programming.language.Python
+  - id: graph
+    label: Merged GraphData
+    description: Unique nodes and edges
+    icon: custom.workflow.GraphData
+  - id: reports
+    label: Blind spot reports
+    description: JSON and Markdown
+    icon: custom.workflow.BlindSpots
+    attrs: {fontcolor: "#8b450e"}
+  - id: canonical
+    label: Canonical graph
+    description: .graph.json
+    icon: custom.workflow.Json
+  - id: mermaid
+    label: Mermaid source
+    description: .mmd
+    icon: custom.workflow.Mermaid
+  - id: images
+    label: Mermaid images
+    description: SVG or PNG
+    icon: azure.general.Image
+  - id: graphviz
+    label: Diagrams + Graphviz
+    description: Images or draw.io
+    icon: custom.workflow.Graphviz
+  - id: editor
+    label: Ferroprint project
+    description: .ferroprint.json
+    icon: custom.workflow.Ferroprint
+
+edges:
+  - {from: aws, to: collectors, attrs: {headport: w}}
+  - {from: json, to: collectors, attrs: {headport: nw}}
+  - {from: terraform, to: collectors, attrs: {headport: ne}}
+  - {from: k8s, to: collectors, attrs: {headport: e}}
+  - {from: collectors, to: graph, label: "  Merge and deduplicate", attrs: {weight: "8"}}
+  - {from: collectors, to: reports, label: "  Errors, warnings or empty results", attrs: {tailport: se}, style: dashed, color: "#b57835"}
+  - {from: graph, to: canonical, attrs: {tailport: sw}}
+  - {from: graph, to: mermaid}
+  - {from: mermaid, to: images, label: "  Mermaid CLI", style: dashed}
+  - {from: graph, to: graphviz, style: dashed}
+  - {from: graph, to: editor, style: dashed, attrs: {tailport: se}}

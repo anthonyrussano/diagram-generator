@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import json
 import subprocess
+import sys
 from typing import Any
 
 
@@ -58,14 +59,18 @@ def get_namespace_state(
         except RuntimeError as exc:
             if "kubectl executable not found" in str(exc):
                 raise
+            print(f"Warning: kubectl could not list {resource} in {namespace}. "
+                  "Namespace inventory is incomplete.", file=sys.stderr)
             state[resource] = []
     return state
 
 
 def _deployment_status(dep: dict[str, Any]) -> str:
-    replicas = dep.get("spec", {}).get("replicas", 1) or 1
+    replicas = dep.get("spec", {}).get("replicas", 1)
     status = dep.get("status", {})
     ready = status.get("readyReplicas", 0) or 0
+    if replicas == 0:
+        return "scaled-down"
     if ready >= replicas:
         return "running"
     if ready > 0:
@@ -172,7 +177,7 @@ def generate_namespace_spec(
     for deployment in sorted(state.get("deployments", []), key=_name_key):
         name = deployment.get("metadata", {}).get("name", "unnamed-deployment")
         status = _deployment_status(deployment)
-        desired = deployment.get("spec", {}).get("replicas", 1) or 1
+        desired = deployment.get("spec", {}).get("replicas", 1)
         ready = deployment.get("status", {}).get("readyReplicas", 0) or 0
         containers = deployment.get("spec", {}).get("template", {}).get("spec", {}).get("containers", [])
 
@@ -287,6 +292,7 @@ def generate_namespace_spec(
     return {
         "title": title or f"K8s Live State: {namespace}",
         "direction": direction,
+        "icon_layout": "above",
         "graph_attr": {"ranksep": "1.0", "nodesep": "0.7", "splines": "ortho"},
         "clusters": clusters,
         "nodes": stable_nodes,
@@ -334,7 +340,7 @@ def annotate_spec(
     updated = copy.deepcopy(spec)
 
     if not namespaces:
-        namespaces = list(
+        namespaces = sorted(
             {
                 node["k8s_resource"]["namespace"]
                 for node in updated.get("nodes", [])
@@ -348,7 +354,9 @@ def annotate_spec(
 
     print(f"  [k8s] Querying namespaces: {namespaces}")
     lookup = _collect_live_state(namespaces, context)
-    fuzzy = {name: status for (_namespace, _kind, name), status in lookup.items()}
+    by_name: dict[str, list[str]] = {}
+    for (_, _, name), status in lookup.items():
+        by_name.setdefault(name, []).append(status)
 
     for node in updated.get("nodes", []):
         status: str | None = None
@@ -357,20 +365,25 @@ def annotate_spec(
         if isinstance(resource, dict):
             key = (
                 str(resource.get("namespace", "")),
-                str(resource.get("kind", "")),
+                str(resource.get("kind", "")).lower(),
                 str(resource.get("name", "")),
             )
             status = lookup.get(key)
 
-        if status is None:
-            node_id = str(node.get("id", ""))
-            node_label = str(node.get("label", ""))
-            for name, matched_status in fuzzy.items():
-                if name and (name in node_id or name in node_label):
-                    status = matched_status
-                    break
+        else:
+            # A substring or an ambiguous name cannot identify a live resource.
+            names = {node.get("id"), str(node.get("label", "")).split("\n")[0]}
+            matches = [s for name in names if name for s in by_name.get(name, [])]
+            if len(matches) == 1:
+                status = matches[0]
 
         if status is None:
+            label = str(node.get("label", ""))
+            if any(line.startswith("[live:") for line in label.splitlines()):
+                node["label"] = "\n".join(line for line in label.splitlines() if not line.startswith("[live:"))
+                node.pop("status", None)
+            if resource:
+                print(f"Warning: no live match for {node['id']}", file=sys.stderr)
             continue
 
         node["status"] = status
@@ -387,7 +400,7 @@ def summarize_namespace(namespace: str, context: str | None = None) -> dict[str,
 
     for deployment in sorted(state.get("deployments", []), key=_name_key):
         name = deployment.get("metadata", {}).get("name", "")
-        replicas = deployment.get("spec", {}).get("replicas", 1) or 1
+        replicas = deployment.get("spec", {}).get("replicas", 1)
         ready = deployment.get("status", {}).get("readyReplicas", 0) or 0
         containers = deployment.get("spec", {}).get("template", {}).get("spec", {}).get("containers", [])
         image = containers[0].get("image", "") if containers else ""

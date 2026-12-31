@@ -1,0 +1,26 @@
+title: Photo processing on AWS
+direction: TB
+icon_layout: above
+icon_size: 44
+wrap_width: 25
+graph_attr: {label: "", ranksep: 0.55, nodesep: 0.55, pad: 0.25, bgcolor: white}
+node_attr: {shape: plain, fontname: DejaVu Sans, fontcolor: "#172f46", fontsize: 12}
+edge_attr: {fontname: DejaVu Sans, fontsize: 11, color: "#49769b", fontcolor: "#365570", penwidth: 1.5}
+clusters:
+  - id: processing
+    label: Image processing
+    graph_attr: {bgcolor: "#f1f7fd", color: "#b9d4ee", margin: 20}
+nodes:
+  - {id: originals, label: Original photos, description: S3 upload bucket, icon: aws.s3}
+  - {id: queue, label: Resize requests, description: SQS standard queue, icon: aws.sqs, cluster: processing}
+  - {id: worker, label: Thumbnail worker, description: Lambda batch size 1, icon: aws.lambda, cluster: processing}
+  - {id: failed, label: Failed requests, description: SQS dead-letter queue, icon: aws.sqs, attrs: {fontcolor: "#a04222"}}
+  - {id: thumbs, label: Thumbnails, description: Separate S3 bucket, icon: aws.s3}
+  - {id: catalog, label: Photo catalog, description: DynamoDB metadata, icon: aws.dynamodb}
+edges:
+  - {from: originals, to: queue, label: ObjectCreated}
+  - {from: queue, to: worker, label: Event source mapping}
+  - {from: queue, to: failed, label: Retry limit reached, style: dashed, color: "#ba532b"}
+  - {from: originals, to: worker, label: Original bytes, attrs: {tailport: w, headport: w}}
+  - {from: worker, to: thumbs, label: Write JPEG}
+  - {from: worker, to: catalog, label: Update status}

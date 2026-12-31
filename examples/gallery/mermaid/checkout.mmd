@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    actor Buyer
+    participant API as Storefront
+    participant Stock as Inventory
+    participant Pay as Payments
+    Buyer->>API: Place order
+    API->>Stock: Reserve items
+    Stock-->>API: Reservation ID
+    API->>Pay: Authorize total
+    alt Payment approved
+        Pay-->>API: Authorization ID
+        API->>Stock: Confirm reservation
+        API-->>Buyer: Order confirmed
+    else Payment declined
+        Pay-->>API: Declined
+        API->>Stock: Release items
+        API-->>Buyer: Choose another card
+    end

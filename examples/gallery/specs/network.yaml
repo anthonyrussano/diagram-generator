@@ -1,0 +1,32 @@
+title: Hybrid network
+direction: TB
+icon_layout: above
+icon_size: 40
+wrap_width: 22
+graph_attr: {label: "", pad: 0.2, ranksep: 0.52, nodesep: 0.52, bgcolor: white}
+node_attr: {shape: plain, fontname: DejaVu Sans, fontsize: 12, fontcolor: "#173953"}
+edge_attr: {fontname: DejaVu Sans, fontsize: 11, color: "#507997", fontcolor: "#325473", penwidth: 1.6}
+clusters:
+  - id: campus
+    label: Office network
+    graph_attr: {bgcolor: "#f8f6ff", color: "#aa9cdb", margin: 16}
+  - id: region
+    label: AWS region
+    graph_attr: {bgcolor: "#f4faff", color: "#98bede", margin: 16}
+  - id: app
+    label: Application VPC
+    parent: region
+    graph_attr: {bgcolor: "#e5f6f0", color: "#65b79f", margin: 16}
+nodes:
+  - {id: router, label: Edge router, description: Office gateway, icon: local.gateway, cluster: campus}
+  - {id: desktop, label: Workstations, description: 192.168.10.0/24, icon: onprem.client.Client, cluster: campus}
+  - {id: gateway, label: Transit Gateway, description: Regional routing, icon: aws.tgw, cluster: region}
+  - {id: shared, label: Shared services, description: "10.20.0.0/16", icon: aws.vpc, cluster: region}
+  - {id: web, label: App subnet, description: 10.10.1.0/24, icon: aws.subnet.private, cluster: app}
+  - {id: db, label: Data subnet, description: 10.10.2.0/24, icon: aws.subnet.private, cluster: app}
+edges:
+  - {from: desktop, to: router, mode: undirected, label: LAN}
+  - {from: router, to: gateway, dir: both, label: Site-to-Site VPN}
+  - {from: gateway, to: shared, mode: undirected, label: VPC attachment}
+  - {from: gateway, to: web, mode: undirected, label: Attachment subnet}
+  - {from: web, to: db, label: PostgreSQL · TCP 5432}

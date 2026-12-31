@@ -11,6 +11,7 @@ class Node:
     kind: str
     source: str
     attrs: dict[str, Any] = field(default_factory=dict)
+    description: str = ""
 
 
 @dataclass(slots=True)

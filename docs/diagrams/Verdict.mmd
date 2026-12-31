@@ -1,0 +1,34 @@
+stateDiagram-v2
+  state "Legend" as legend {
+    lg0: Running
+    lg1: Failure
+    lg2: Verdict
+  }
+  class lg0 blue
+  class lg1 orange
+  class lg2 teal
+  s0: Check the TLA+ model
+  s1: Checker error (exit 2+)
+  s2: Report ready
+  s3: Return TLC verdict
+  s4: Render with Pele
+  s5: Exit 0
+  s6: Exit 1
+  s7: Render error (exit 2)
+  [*] --> s0
+  s0 --> s1: checker fails
+  s0 --> s2: TLC returns a verdict
+  s2 --> s3: no image requested or no chart
+  s2 --> s4: image requested and chart exists
+  s3 --> s5: checked rules hold
+  s3 --> s6: rule violated
+  s4 --> s7: render fails
+  s4 --> s3: image saved
+  class s0 blue
+  class s1 orange
+  class s2 blue
+  class s3 blue
+  class s4 blue
+  class s5 teal
+  class s6 teal
+  class s7 orange

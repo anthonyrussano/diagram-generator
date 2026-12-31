@@ -1,0 +1,10 @@
+flowchart LR
+  source["Orders<br/>Production database"]
+  backup["Nightly export<br/>Parquet objects"]
+  replica["Secondary copy<br/>Recovery region"]
+  audit["Validation job<br/>Check export manifest"]
+  alert["Operations<br/>Notify on failure"]
+  source -->|snapshot export| backup
+  backup -->|replication| replica
+  backup -->|manifest created| audit
+  audit -->|missing files| alert

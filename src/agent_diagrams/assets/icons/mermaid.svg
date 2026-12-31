@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="192" height="192" role="img">
+  <title>Mermaid source</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#aa3169"/>
+  <g fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="12" y="11" width="16" height="11" rx="3"/>
+    <path d="M20 22v10h24v9m-5-5 5 5 5-5"/>
+    <rect x="36" y="42" width="16" height="11" rx="3" fill="#fbcfe8"/>
+  </g>
+</svg>

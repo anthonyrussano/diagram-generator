@@ -55,7 +55,7 @@ Graph nodes are resolved deterministically in this order:
 2. A recognized filename extension such as `.py`, `.tsx`, `.go`, or `.rs`.
 3. The node `kind`.
 4. Exact service/tool words in the label and node ID.
-5. A blank icon when no accurate match exists.
+5. A text-only node when no accurate match exists.
 
 Unknown kinds are not silently replaced with an unrelated rack or cloud icon.
 When graph mode produces a non-Mermaid render, unresolved nodes are printed as
@@ -133,3 +133,45 @@ The project-authored `custom.local.NetworkInterface` asset provides a neutral
 NIC glyph for local-machine inventory without implying AWS, Azure, GCP, or
 another infrastructure provider. Exact `local.network_interface.*` graph kinds
 select it automatically.
+
+## Workflow symbols and full descriptions
+
+Search with `./scripts/run-container.sh icons --search workflow`. The project
+ships eleven original pictograms for roles that are hard to express with
+provider logos. These are illustrative symbols, not official product marks.
+
+| Purpose | Explicit icon names |
+| --- | --- |
+| Collect and normalize | `custom.workflow.Collectors`, `custom.workflow.Json`, `custom.workflow.GraphData` |
+| Render diagrams | `custom.workflow.Mermaid`, `custom.workflow.Graphviz` |
+| Edit diagrams | `custom.workflow.Drawio`, `custom.workflow.Ferroprint` |
+| Check behavior | `custom.workflow.TLC`, `custom.workflow.Statechart` |
+| Review evidence | `custom.workflow.BlindSpots`, `custom.workflow.ReviewBundle` |
+
+In an [architecture spec](SPECS.md#detailed-nodes), set `icon` and
+`description` on the node. In graph JSON, keep the icon under `attrs` and
+place the description alongside the label.
+
+```json
+{
+  "nodes": [{
+    "id": "merged",
+    "label": "Merged GraphData",
+    "description": "Unique nodes and edges",
+    "attrs": {"icon": "custom.workflow.GraphData"}
+  }]
+}
+```
+
+A graph description is public display text. The generator includes it in
+canonical JSON, Mermaid labels, Graphviz renders, editable draw.io labels,
+and the Ferroprint subtitle. It never derives the description from raw
+collector attributes. Ferroprint uses its own generic shapes and text area.
+Review long subtitles in the target editor.
+
+For collected graphs, `--diagram-icon-layout above` (default) or `left`
+positions the symbol. Use `--diagram-icon-size 48` to set its size in points
+and `--diagram-wrap-width 32` to set the display width in characters.
+Both values must be positive integers. These controls affect Graphviz and
+draw.io in `--diagram-format` and `--review-bundle`. The canonical labels and
+the separate Mermaid and Ferroprint layouts stay unchanged.

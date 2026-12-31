@@ -1,0 +1,118 @@
+title: Selected imports in agent_diagrams
+direction: LR
+icon_layout: left
+icon_size: 30
+wrap_width: 26
+graph_attr:
+  label: ""
+  bgcolor: "#ffffff"
+  pad: "0.22"
+  ranksep: "0.62"
+  nodesep: "0.22"
+node_attr:
+  fontname: DejaVu Sans
+  fontsize: "11"
+  color: "#a5bbcc"
+  fontcolor: "#183752"
+  margin: "0.11,0.09"
+  height: "0.66"
+  width: "1.85"
+edge_attr:
+  color: "#547591"
+  arrowsize: "0.72"
+  penwidth: "1.3"
+clusters:
+  - id: inventory
+    label: Infrastructure inventory
+    graph_attr: {bgcolor: "#eff6ff", fontname: DejaVu Sans Bold, color: "#acc9ec", margin: "14"}
+  - id: render
+    label: Renderers
+    graph_attr: {bgcolor: "#edf9f7", fontname: DejaVu Sans Bold, color: "#98cfc4", margin: "14"}
+
+  - id: layout
+    label: Graphviz helpers
+    graph_attr: {bgcolor: "#f6f1ff", fontname: DejaVu Sans Bold, color: "#cdb3f4", margin: "14"}
+
+nodes:
+  - id: cli
+    label: cli.py
+    description: Dispatch
+    icon: programming.language.Python
+  - id: collectors
+    label: collectors.py
+    description: Source adapters
+    icon: custom.workflow.Collectors
+    cluster: inventory
+  - id: terraform
+    label: terraform.py
+    description: Static references
+    cluster: inventory
+  - id: kubernetes
+    label: kubernetes.py
+    description: Resource links
+    cluster: inventory
+  - id: normalize
+    label: normalize.py
+    description: Merge duplicates
+  - id: model
+    label: model.py
+    description: Node, Edge, GraphData
+    icon: custom.workflow.GraphData
+    attrs: {fillcolor: "#e1efff", color: "#73a5de"}
+  - id: spec_workflows
+    label: spec_workflows.py
+    description: Validate and compare
+  - id: icon_catalog
+    label: icon_catalog.py
+    description: Resolve icon names
+    cluster: layout
+  - id: renderers.json_renderer
+    label: json_renderer.py
+    description: Canonical graph
+    icon: custom.workflow.Json
+    cluster: render
+  - id: renderers.mermaid
+    label: mermaid.py
+    description: Mermaid source
+    icon: custom.workflow.Mermaid
+    cluster: render
+  - id: renderers.ferroprint
+    label: ferroprint.py
+    description: Editable scene
+    icon: custom.workflow.Ferroprint
+    cluster: render
+  - id: renderers.diagrams_renderer
+    label: diagrams_renderer.py
+    description: Graphviz output
+    icon: custom.workflow.Graphviz
+    cluster: render
+  - id: renderers.node_labels
+    label: node_labels.py
+    description: Icon and text layout
+    cluster: layout
+  - id: renderers.drawio
+    label: drawio.py
+    description: Editable cells
+    icon: custom.workflow.Drawio
+    cluster: layout
+
+edges:
+  - {from: cli, to: collectors}
+  - {from: collectors, to: terraform}
+  - {from: collectors, to: kubernetes}
+  - {from: terraform, to: model}
+  - {from: kubernetes, to: model}
+  - {from: cli, to: normalize}
+  - {from: normalize, to: model}
+  - {from: cli, to: renderers.json_renderer}
+  - {from: cli, to: renderers.mermaid}
+  - {from: cli, to: renderers.ferroprint}
+  - {from: renderers.json_renderer, to: model}
+  - {from: renderers.mermaid, to: model}
+  - {from: renderers.ferroprint, to: model}
+  - {from: renderers.diagrams_renderer, to: model, attrs: {tailport: ne, headport: s}}
+  - {from: cli, to: spec_workflows}
+  - {from: spec_workflows, to: renderers.diagrams_renderer}
+  - {from: renderers.diagrams_renderer, to: renderers.node_labels}
+  - {from: renderers.diagrams_renderer, to: renderers.drawio, attrs: {tailport: e}}
+  - {from: renderers.diagrams_renderer, to: icon_catalog}

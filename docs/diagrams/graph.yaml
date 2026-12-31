@@ -1,0 +1,84 @@
+title: Infrastructure graph and renderers
+direction: TB
+graph_attr:
+  label: ""
+  bgcolor: "#f8fafc"
+  pad: "0.24"
+  ranksep: "0.50"
+  nodesep: "0.24"
+  splines: spline
+node_attr:
+  fontname: DejaVu Sans
+  fontsize: "13"
+  fontcolor: "#19334d"
+  color: "#b4c7da"
+  penwidth: "1.2"
+  width: "2.12"
+  height: "0.66"
+  margin: "0.12,0.09"
+edge_attr:
+  fontname: DejaVu Sans
+  fontsize: "11"
+  fontcolor: "#334d68"
+  color: "#63819c"
+  arrowsize: "0.75"
+  penwidth: "1.4"
+
+nodes:
+  - id: aws
+    label: "AWS CLI\ninventory"
+    attrs: &source {nodeid: aws, fillcolor: "#e1efff", color: "#73a5de", fontcolor: "#15447a"}
+  - id: json
+    label: "Existing\nJSON graphs"
+    attrs: {<<: *source, nodeid: json}
+  - id: terraform
+    label: "Terraform\nHCL, state or JSON"
+    attrs: {<<: *source, nodeid: terraform}
+  - id: k8s
+    label: "Kubernetes\nYAML, Helm, kubectl"
+    attrs: {<<: *source, nodeid: k8s}
+
+  - id: collectors
+    label: "Source collectors\ncollectors.py"
+    attrs: {nodeid: collectors, width: "2.7"}
+  - id: graph
+    label: "Merged GraphData\nNodes and edges"
+    attrs: {nodeid: graph, fontname: DejaVu Sans Bold, fillcolor: "#142f4a", fontcolor: white, color: "#142f4a"}
+  - id: reports
+    label: "Blind spot reports\nJSON and Markdown"
+    attrs: {nodeid: reports, fillcolor: "#fff1dc", color: "#da9e50", fontcolor: "#844815"}
+
+  - id: canonical
+    label: "Canonical graph\n.graph.json"
+    attrs: &file {nodeid: canonical, fillcolor: "#def5ee", color: "#67b5a3", fontcolor: "#0b554f"}
+  - id: mermaid
+    label: "Mermaid source\n.mmd"
+    attrs: {<<: *file, nodeid: mermaid}
+  - id: images
+    label: "Mermaid images\nSVG or PNG"
+    attrs: {<<: *file, nodeid: images}
+  - id: graphviz
+    label: "Diagrams + Graphviz\nImages or draw.io"
+    attrs: {<<: *file, nodeid: graphviz}
+  - id: editor
+    label: "Ferroprint project\n.ferroprint.json"
+    attrs: {<<: *file, nodeid: editor}
+
+edges:
+  - {from: aws, to: collectors}
+  - {from: json, to: collectors}
+  - {from: terraform, to: collectors}
+  - {from: k8s, to: collectors}
+  - from: collectors
+    to: graph
+    label: "  Deduplicate  "
+  - from: collectors
+    to: reports
+    label: "  Collection gaps  "
+    style: dashed
+    color: "#b57835"
+  - {from: graph, to: canonical}
+  - {from: graph, to: mermaid}
+  - {from: mermaid, to: images, label: "  Mermaid CLI", style: dashed}
+  - {from: graph, to: graphviz, style: dashed}
+  - {from: graph, to: editor, style: dashed}

@@ -1,0 +1,22 @@
+classDiagram
+    direction TB
+    class Exporter {
+        <<interface>>
+        +render(Graph graph) Bytes
+    }
+    class Graph {
+        +validate() bool
+    }
+    class Node {
+        +String id
+        +String label
+    }
+    class Edge {
+        +String source
+        +String target
+    }
+    Graph "1" *-- "0..*" Node
+    Graph "1" *-- "0..*" Edge
+    Exporter ..> Graph : reads
+    Exporter <|.. SvgExporter
+    Exporter <|.. PdfExporter

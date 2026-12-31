@@ -1,0 +1,125 @@
+title: Diagram generation workflows
+direction: LR
+icon_layout: left
+icon_size: 32
+wrap_width: 29
+graph_attr:
+  label: ""
+  bgcolor: "#f8fafc"
+  pad: "0.24"
+  ranksep: "0.34"
+  nodesep: "0.17"
+  ordering: out
+node_attr:
+  fontname: DejaVu Sans
+  fontsize: "12"
+  fontcolor: "#19334d"
+  color: "#b4c7da"
+  penwidth: "1.1"
+  width: "2.78"
+  height: "0.86"
+  margin: "0.10,0.08"
+edge_attr:
+  headport: w
+  color: "#63819c"
+  arrowsize: "0.7"
+  penwidth: "1.4"
+
+nodes:
+  - id: cli
+    label: diagram-gen
+    attrs: {width: "1.50", height: "0.62", fontname: DejaVu Sans Bold, fillcolor: "#142f4a", fontcolor: white, color: "#142f4a"}
+  - id: collect
+    label: "--source\n--discover"
+    icon: custom.workflow.Collectors
+    attrs: &command {fillcolor: "#e1efff", color: "#73a5de", fontcolor: "#15447a", width: "2.42"}
+  - id: aws
+    label: aws-boto3
+    icon: aws.general.GenericSDK
+    attrs: *command
+  - id: spec
+    label: "spec · spec-batch\ncompare · k8s"
+    icon: custom.workflow.GraphData
+    attrs: *command
+  - id: python
+    label: python
+    icon: programming.language.Python
+    attrs: *command
+  - id: mermaid
+    label: mermaid
+    icon: custom.workflow.Mermaid
+    attrs: *command
+  - id: statechart
+    label: statechart
+    icon: custom.workflow.TLC
+    attrs: *command
+
+  - id: graph
+    label: "AWS CLI · JSON\nTerraform · K8s/Helm"
+    description: Merge into GraphData
+  - id: inventory
+    label: "AWS account and region"
+    description: "Inventory with optional\ntag filtering"
+  - id: validate
+    label: "YAML, JSON or live\nKubernetes data"
+    description: Spec validation
+  - id: script
+    label: Trusted Python
+    description: Diagrams DSL
+  - id: mmdc
+    label: "Mermaid file or\nMarkdown block"
+    description: Mermaid CLI
+  - id: tlc
+    label: TLA+ model
+    description: "TLC model checker\nOptional Pele render"
+
+  - id: artifacts
+    label: Graph JSON · Mermaid
+    description: "Optional renders\nand review bundle"
+    icon: custom.workflow.ReviewBundle
+    attrs: &result {fillcolor: "#def5ee", color: "#67b5a3", fontcolor: "#0b554f", width: "2.93"}
+  - id: account
+    label: AWS diagram
+    description: "Graph JSON · Mermaid\nBlind spot reports"
+    icon: custom.workflow.BlindSpots
+    attrs: *result
+  - id: layouts
+    label: Graphviz diagrams
+    description: Diff for compare
+    icon: custom.workflow.Graphviz
+    attrs: *result
+  - id: drawings
+    label: Graphviz diagrams
+    description: or draw.io files
+    icon: custom.workflow.Drawio
+    attrs: *result
+  - id: images
+    label: Mermaid source
+    description: SVG or PNG images
+    icon: azure.general.Image
+    attrs: *result
+  - id: verdict
+    label: Verdict and report
+    description: "Mermaid statechart\nwhen available"
+    icon: custom.workflow.Statechart
+    attrs: *result
+
+edges:
+  - {from: cli, to: collect}
+  - {from: cli, to: aws}
+  - {from: cli, to: spec}
+  - {from: cli, to: python}
+  - {from: cli, to: mermaid}
+  - {from: cli, to: statechart}
+  - {from: collect, to: graph}
+  - {from: graph, to: artifacts}
+  - {from: aws, to: inventory}
+  - {from: inventory, to: account}
+  - {from: spec, to: validate}
+  - {from: validate, to: layouts}
+  - {from: python, to: script}
+  - {from: script, to: drawings}
+  - {from: mermaid, to: mmdc}
+  - {from: mmdc, to: images}
+  - {from: statechart, to: tlc}
+  - {from: tlc, to: verdict}

@@ -24,11 +24,11 @@ uv run diagram-gen spec \
 For a documentation tree containing multiple specs, validate or render the whole set in stable path order:
 
 ```bash
-uv run diagram-gen spec-batch --spec-dir docs/diagrams/specs --check
+uv run diagram-gen spec-batch --spec-dir docs/diagrams --check
 
 uv run diagram-gen spec-batch \
-  --spec-dir docs/diagrams/specs \
-  --out-dir docs/diagrams/rendered \
+  --spec-dir docs/diagrams \
+  --out-dir output/readme \
   --format svg \
   --format png
 ```
@@ -85,6 +85,59 @@ Top-level fields:
 
 The validator rejects malformed collections, duplicate node or cluster IDs, unknown cluster references, cyclic cluster parents, unknown edge endpoints, invalid directions, invalid edge modes, and non-object attribute blocks before rendering begins.
 
+## Detailed nodes
+
+Use a short title and a visible description. The renderer escapes the text,
+wraps long lines, and measures the image and text separately. Only the icon
+has a fixed size. A node can override any of the three layout settings.
+
+```yaml
+direction: LR
+icon_layout: left
+icon_size: 36
+wrap_width: 26
+node_attr:
+  fontname: DejaVu Sans
+  fontsize: 12
+  color: "#8aadc9"
+  fillcolor: "#f0f7ff"
+nodes:
+  - id: inventory
+    label: Source collectors
+    description: |
+      AWS CLI and JSON
+      Terraform and Kubernetes
+    icon: custom.workflow.Collectors
+  - id: merged
+    label: Merged GraphData
+    description: Unique nodes and edges
+    icon: custom.workflow.GraphData
+edges:
+  - from: inventory
+    to: merged
+    label: deduplicate
+```
+
+| Setting | Effect |
+| --- | --- |
+| `description` | Additional visible text below the bold title. Also works without an icon. |
+| `icon_layout` | `above` centers the icon above the title. `left` puts it beside left-aligned text. |
+| `icon_size` | Positive integer in Graphviz points. Defaults to 48 for measured layouts. |
+| `wrap_width` | Positive integer character limit per display line. Defaults to 20. Explicit newlines are preserved. |
+
+A description, icon layout, or icon size selects the measured layout. Existing
+icon specs without these settings retain their original Diagrams sizing.
+Use `node_attr: {shape: plain}` for free-standing icons and labels, or keep
+the default rounded boxes. Use [the collector example](diagrams/graph-icons.yaml)
+for arrow placement and [the module map](diagrams/modules.yaml) for clusters.
+The draw.io exporter preserves the icon and editable multiline text in one
+cell. Font weights, line spacing and spline routing can differ between viewers.
+
+Run `spec --check` in the container to validate icon names and image files
+before rendering. With no render extra, structural checks still run and the
+CLI warns that it skipped icon verification. Explicit icon choices must resolve as a whole. Graphviz
+attribute values may be strings, numbers, or booleans. Quote color values.
+
 ## Edge direction and layout controls
 
 An edge defaults to `mode: forward`. The supported modes are:
@@ -113,7 +166,13 @@ Useful layout controls include:
 - `weight`: increase or reduce an edge's influence on layout.
 - `xlabel`: add a label that does not reserve the same routing space as `label`.
 
-Use strings for Graphviz attribute values. Explicit top-level edge fields override the same key in `attrs`.
+Top-level edge fields override the same key in `attrs`, which overrides
+`edge_attr` defaults. Graphviz `dir` accepts `forward`, `back`, `both`, or `none`.
+Reverse mode swaps endpoints before applying `dir`. Undirected mode always
+uses `none`. Comparison summaries follow the resulting arrow direction and
+treat either endpoint order as equivalent for undirected or two-way edges.
+The diff covers node IDs and labeled connections. Review the rendered pair
+for changes to descriptions, colors, or icons.
 
 ## States and comparisons
 
@@ -121,9 +180,9 @@ A spec can share top-level defaults while defining `states.current` and `states.
 
 ```bash
 uv run diagram-gen compare \
-  --spec specs/migration.yaml \
-  --output-prefix output/migration \
-  --format svg
+  --spec examples/gallery/migration.yaml \
+  --output-prefix migration \
+  --format svg --format png --format drawio
 ```
 
 ## Container usage
@@ -134,8 +193,8 @@ The project image includes Graphviz and the render dependencies:
 podman run --rm --userns=keep-id \
   --volume "$PWD:/workspace:Z" \
   diagram-gen:local spec-batch \
-  --spec-dir docs/diagrams/specs \
-  --out-dir docs/diagrams/rendered \
+  --spec-dir docs/diagrams \
+  --out-dir output/readme \
   --format svg --format png
 ```
 

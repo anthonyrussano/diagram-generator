@@ -1,0 +1,273 @@
+{
+  "metadata": {
+    "sources": [
+      {
+        "source": "kubernetes",
+        "inputs": [
+          "examples/k8s-relationships.yaml"
+        ],
+        "live": false,
+        "warnings": [],
+        "relationship_detection": "manifest-references-v1"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "k8s:demo:ConfigMap:settings",
+      "label": "ConfigMap/settings",
+      "kind": "k8s.configmap",
+      "source": "kubernetes",
+      "attrs": {
+        "apiVersion": "v1",
+        "kind": "ConfigMap",
+        "metadata": {
+          "name": "settings",
+          "namespace": "demo"
+        },
+        "data": {
+          "MODE": "example"
+        }
+      }
+    },
+    {
+      "id": "k8s:demo:Deployment:web",
+      "label": "Deployment/web",
+      "kind": "k8s.deployment",
+      "source": "kubernetes",
+      "attrs": {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {
+          "name": "web",
+          "namespace": "demo"
+        },
+        "spec": {
+          "selector": {
+            "matchLabels": {
+              "app": "web"
+            }
+          },
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "web"
+              }
+            },
+            "spec": {
+              "serviceAccountName": "web",
+              "containers": [
+                {
+                  "name": "web",
+                  "image": "nginx:stable",
+                  "envFrom": [
+                    {
+                      "configMapRef": {
+                        "name": "settings"
+                      }
+                    },
+                    {
+                      "secretRef": {
+                        "name": "credentials"
+                      }
+                    }
+                  ],
+                  "volumeMounts": [
+                    {
+                      "name": "data",
+                      "mountPath": "/data"
+                    }
+                  ]
+                }
+              ],
+              "volumes": [
+                {
+                  "name": "data",
+                  "persistentVolumeClaim": {
+                    "claimName": "data"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "k8s:demo:HorizontalPodAutoscaler:web",
+      "label": "HorizontalPodAutoscaler/web",
+      "kind": "k8s.horizontalpodautoscaler",
+      "source": "kubernetes",
+      "attrs": {
+        "apiVersion": "autoscaling/v2",
+        "kind": "HorizontalPodAutoscaler",
+        "metadata": {
+          "name": "web",
+          "namespace": "demo"
+        },
+        "spec": {
+          "scaleTargetRef": {
+            "apiVersion": "apps/v1",
+            "kind": "Deployment",
+            "name": "web"
+          },
+          "minReplicas": 1,
+          "maxReplicas": 3
+        }
+      }
+    },
+    {
+      "id": "k8s:demo:Ingress:web",
+      "label": "Ingress/web",
+      "kind": "k8s.ingress",
+      "source": "kubernetes",
+      "attrs": {
+        "apiVersion": "networking.k8s.io/v1",
+        "kind": "Ingress",
+        "metadata": {
+          "name": "web",
+          "namespace": "demo"
+        },
+        "spec": {
+          "defaultBackend": {
+            "service": {
+              "name": "web",
+              "port": {
+                "number": 80
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "k8s:demo:PersistentVolumeClaim:data",
+      "label": "PersistentVolumeClaim/data",
+      "kind": "k8s.persistentvolumeclaim",
+      "source": "kubernetes",
+      "attrs": {
+        "apiVersion": "v1",
+        "kind": "PersistentVolumeClaim",
+        "metadata": {
+          "name": "data",
+          "namespace": "demo"
+        },
+        "spec": {
+          "accessModes": [
+            "ReadWriteOnce"
+          ],
+          "resources": {
+            "requests": {
+              "storage": "1Gi"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "k8s:demo:Secret:credentials",
+      "label": "Secret/credentials",
+      "kind": "k8s.secret",
+      "source": "kubernetes",
+      "attrs": {
+        "apiVersion": "v1",
+        "kind": "Secret",
+        "metadata": {
+          "name": "credentials",
+          "namespace": "demo"
+        }
+      }
+    },
+    {
+      "id": "k8s:demo:Service:web",
+      "label": "Service/web",
+      "kind": "k8s.service",
+      "source": "kubernetes",
+      "attrs": {
+        "apiVersion": "v1",
+        "kind": "Service",
+        "metadata": {
+          "name": "web",
+          "namespace": "demo"
+        },
+        "spec": {
+          "selector": {
+            "app": "web"
+          },
+          "ports": [
+            {
+              "port": 80
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "k8s:demo:ServiceAccount:web",
+      "label": "ServiceAccount/web",
+      "kind": "k8s.serviceaccount",
+      "source": "kubernetes",
+      "attrs": {
+        "apiVersion": "v1",
+        "kind": "ServiceAccount",
+        "metadata": {
+          "name": "web",
+          "namespace": "demo"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "src": "k8s:demo:Deployment:web",
+      "dst": "k8s:demo:ConfigMap:settings",
+      "rel": "reads",
+      "source": "kubernetes",
+      "attrs": {}
+    },
+    {
+      "src": "k8s:demo:Deployment:web",
+      "dst": "k8s:demo:PersistentVolumeClaim:data",
+      "rel": "uses",
+      "source": "kubernetes",
+      "attrs": {}
+    },
+    {
+      "src": "k8s:demo:Deployment:web",
+      "dst": "k8s:demo:Secret:credentials",
+      "rel": "reads",
+      "source": "kubernetes",
+      "attrs": {}
+    },
+    {
+      "src": "k8s:demo:Deployment:web",
+      "dst": "k8s:demo:ServiceAccount:web",
+      "rel": "uses",
+      "source": "kubernetes",
+      "attrs": {}
+    },
+    {
+      "src": "k8s:demo:HorizontalPodAutoscaler:web",
+      "dst": "k8s:demo:Deployment:web",
+      "rel": "scales",
+      "source": "kubernetes",
+      "attrs": {}
+    },
+    {
+      "src": "k8s:demo:Ingress:web",
+      "dst": "k8s:demo:Service:web",
+      "rel": "routes_to",
+      "source": "kubernetes",
+      "attrs": {}
+    },
+    {
+      "src": "k8s:demo:Service:web",
+      "dst": "k8s:demo:Deployment:web",
+      "rel": "selects",
+      "source": "kubernetes",
+      "attrs": {
+        "matched_on": "pod_template_labels"
+      }
+    }
+  ]
+}

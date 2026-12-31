@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "project": "backup",
+    "drawnBy": "diagram-gen",
+    "date": "",
+    "rev": "A"
+  },
+  "settings": {
+    "lettering": "technical",
+    "caps": false,
+    "grid": 20,
+    "route": "elbow"
+  },
+  "active": "s1",
+  "sheets": [
+    {
+      "id": "s1",
+      "number": "A-101",
+      "name": "backup",
+      "unit": "px",
+      "nodes": [
+        {
+          "id": "n5",
+          "type": "box",
+          "x": 80,
+          "y": 80,
+          "w": 160,
+          "h": 80,
+          "label": "Orders",
+          "sub": "Production database"
+        },
+        {
+          "id": "n3",
+          "type": "box",
+          "x": 340,
+          "y": 80,
+          "w": 160,
+          "h": 80,
+          "label": "Nightly export",
+          "sub": "Parquet objects"
+        },
+        {
+          "id": "n2",
+          "type": "box",
+          "x": 600,
+          "y": 80,
+          "w": 160,
+          "h": 80,
+          "label": "Validation job",
+          "sub": "Check export manifest"
+        },
+        {
+          "id": "n4",
+          "type": "box",
+          "x": 600,
+          "y": 240,
+          "w": 160,
+          "h": 80,
+          "label": "Secondary copy",
+          "sub": "Recovery region"
+        },
+        {
+          "id": "n1",
+          "type": "box",
+          "x": 860,
+          "y": 80,
+          "w": 160,
+          "h": 80,
+          "label": "Operations",
+          "sub": "Notify on failure"
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "from": "n2",
+          "to": "n1",
+          "label": "missing files",
+          "route": "elbow",
+          "arrow": "end",
+          "dashed": false
+        },
+        {
+          "id": "e2",
+          "from": "n3",
+          "to": "n2",
+          "label": "manifest created",
+          "route": "elbow",
+          "arrow": "end",
+          "dashed": false
+        },
+        {
+          "id": "e3",
+          "from": "n3",
+          "to": "n4",
+          "label": "replication",
+          "route": "elbow",
+          "arrow": "end",
+          "dashed": false
+        },
+        {
+          "id": "e4",
+          "from": "n5",
+          "to": "n3",
+          "label": "snapshot export",
+          "route": "elbow",
+          "arrow": "end",
+          "dashed": false
+        }
+      ]
+    }
+  ]
+}

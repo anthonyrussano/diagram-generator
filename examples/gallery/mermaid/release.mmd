@@ -1,0 +1,15 @@
+gantt
+    title Search rollout
+    dateFormat YYYY-MM-DD
+    axisFormat %b %d
+    tickInterval 1week
+    excludes weekends
+    section Design
+    Schema review      :done, schema, 2026-04-06, 4d
+    section Delivery
+    Build index        :crit, build, after schema, 8d
+    Update client      :client, after schema, 5d
+    section Verification
+    Load test          :crit, load, after build client, 4d
+    Canary             :canary, after load, 3d
+    General release    :milestone, after canary, 0d

@@ -12,6 +12,11 @@ on:
       - "src/**"
       - "tests/**"
       - "examples/**"
+      - "docs/diagrams/**"
+      - "docs/gallery/**"
+      - "docs/index.html"
+      - "scripts/gallery.*"
+      - "scripts/render-gallery.sh"
       - "integrations/**"
       - "scripts/check-container.sh"
   push:
@@ -31,6 +36,12 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Check gallery sources and previews
+        run: |
+          python3 scripts/gallery.py --check
+          node --check docs/gallery/site.js
+          bash -n scripts/render-gallery.sh
 
       - name: Build test image
         run: docker build --file Containerfile --tag diagram-gen:test .

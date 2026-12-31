@@ -5,6 +5,7 @@ import json
 import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -21,7 +22,7 @@ from .collectors import (
 )
 from .live_k8s import annotate_spec, generate_namespace_spec, summarize_namespace
 from .model import GraphData
-from .normalize import dedupe_graph
+from .normalize import dedupe_graph, graph_for_rendering
 from .renderers.diagrams_renderer import render_with_diagrams, unresolved_icon_nodes
 from .renderers.images import (
     CONTAINER_ENGINES,
@@ -80,6 +81,13 @@ def _write_data_file(data: dict, path: Path) -> None:
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
+def _positive_int(value: str) -> int:
+    result = int(value)
+    if result < 1:
+        raise argparse.ArgumentTypeError("expected a positive integer")
+    return result
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Generate infrastructure diagrams from AWS, Terraform, JSON, and Kubernetes sources",
@@ -130,6 +138,12 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["png", "svg", "pdf", "drawio"],
         help="Optional non-Mermaid output format rendered with python-diagrams (repeat for multiple outputs)",
     )
+    parser.add_argument("--diagram-wrap-width", type=_positive_int, default=32,
+                        help="Graphviz display characters per line (default: 32)")
+    parser.add_argument("--diagram-icon-layout", choices=["above", "left"], default="above",
+                        help="Position of Graphviz icons relative to the label")
+    parser.add_argument("--diagram-icon-size", type=_positive_int, default=48,
+                        help="Graphviz icon size in points (default: 48)")
     parser.add_argument("--diagram-title", default="Infrastructure Diagram", help="Title for non-Mermaid rendered diagram")
     parser.add_argument("--artifact-folder", action="store_true", help="Write outputs into out-dir/<name>/")
     parser.add_argument("--zip-artifacts", action="store_true", help="Zip all outputs into out-dir/<name>.zip")
@@ -236,7 +250,10 @@ def build_composite_parser() -> argparse.ArgumentParser:
     compare_parser.add_argument("--future", help="Future-state spec file")
     compare_parser.add_argument("--out-dir", default="output", help="Output directory for relative artifact paths")
     compare_parser.add_argument("--output-prefix", "-o", default="architecture_compare", help="Output prefix")
-    compare_parser.add_argument("--format", default="png", choices=["png", "pdf", "svg", "drawio"], help="Output format")
+    compare_parser.add_argument(
+        "--format", action="append", choices=["png", "pdf", "svg", "drawio"],
+        help="Output format; repeat for multiple formats (default: png)",
+    )
     compare_parser.add_argument("--direction", choices=["TB", "LR", "BT", "RL"], help="Override diagram direction")
     compare_parser.set_defaults(func=run_compare_mode)
 
@@ -286,9 +303,12 @@ def build_composite_parser() -> argparse.ArgumentParser:
 
 
 def _load_validated_spec(path: Path, state: str | None = None) -> dict:
-    spec = load_data_file(path)
-    state_spec = normalize_state_spec(spec, state=state)
-    validate_spec(state_spec)
+    try:
+        spec = load_data_file(path)
+        state_spec = normalize_state_spec(spec, state=state)
+        validate_spec(state_spec)
+    except (ValueError, yaml.YAMLError) as exc:
+        raise ValueError(f"{path}: {exc}") from exc
     return state_spec
 
 
@@ -534,14 +554,19 @@ def run_compare_mode(args: argparse.Namespace) -> None:
         current_spec = normalize_state_spec(load_data_file(Path(args.current)))
         future_spec = normalize_state_spec(load_data_file(Path(args.future)))
 
+    validate_spec(current_spec)
+    validate_spec(future_spec)
     output_prefix = _resolve_output_prefix(args.output_prefix, args.out_dir)
     current_prefix = output_prefix.parent / f"{output_prefix.name}_current"
     future_prefix = output_prefix.parent / f"{output_prefix.name}_future"
 
-    print("Rendering current-state diagram...")
-    current_file = render_spec_diagram(current_spec, current_prefix, output_format=args.format, direction=args.direction)
-    print("Rendering future-state diagram...")
-    future_file = render_spec_diagram(future_spec, future_prefix, output_format=args.format, direction=args.direction)
+    for fmt in _requested_formats(args):
+        for name, spec, prefix in (
+            ("Current", current_spec, current_prefix),
+            ("Future", future_spec, future_prefix),
+        ):
+            path = render_spec_diagram(spec, prefix, output_format=fmt, direction=args.direction)
+            print(f"{name} diagram: {path}")
 
     summary = compare_specs(current_spec, future_spec)
     summary_md = output_prefix.parent / f"{output_prefix.name}_diff.md"
@@ -549,8 +574,6 @@ def run_compare_mode(args: argparse.Namespace) -> None:
     write_compare_summary(summary, summary_md)
     summary_json.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
-    print(f"Current diagram: {current_file}")
-    print(f"Future diagram: {future_file}")
     print(f"Diff summary: {summary_md}")
     print(f"Diff JSON: {summary_json}")
 
@@ -629,14 +652,17 @@ def run_aws_boto3_mode(args: argparse.Namespace) -> None:
     graph = dedupe_graph(aws.boto3_to_graph_data(filtered, args.profile, args.region))
     json_path = output_prefix.parent / f"{output_prefix.name}.graph.json"
     mermaid_path = output_prefix.parent / f"{output_prefix.name}.mmd"
+    visible, warnings = graph_for_rendering(graph)
+    if warnings:
+        graph.metadata["omitted_diagram_edges"] = len(warnings)
     render_json(graph, json_path)
-    render_mermaid(graph, mermaid_path, direction=args.direction or "LR")
+    render_mermaid(visible, mermaid_path, direction=args.direction or "LR")
     print(f"Wrote {json_path}")
     print(f"Wrote {mermaid_path}")
     print(f"Nodes: {len(graph.nodes)} | Edges: {len(graph.edges)}")
 
     # Emit blind spots report
-    bs_report = collect_blind_spots(errors=list(getattr(aws, "ERRORS", [])))
+    bs_report = collect_blind_spots(errors=list(getattr(aws, "ERRORS", [])), warnings=warnings)
     bs_json = output_prefix.parent / f"{output_prefix.name}.blindspots.json"
     bs_md = output_prefix.parent / f"{output_prefix.name}.blindspots.md"
     write_blind_spots_json(bs_report, bs_json)
@@ -717,7 +743,7 @@ def main() -> None:
 
     discovered = {"json": [], "tf": [], "tfstate": [], "tfjson": [], "k8s": []}
     if args.discover:
-        discovered = discover_files(root)
+        discovered = discover_files(root, output_dir=out_dir)
         if discovered["json"]:
             sources.add("json")
         if discovered["tf"] or discovered["tfstate"] or discovered["tfjson"]:
@@ -793,21 +819,27 @@ def main() -> None:
             blind_spot_errors.append(f"kubernetes: {exc}")
 
     if not graphs:
+        for error in blind_spot_errors:
+            print(error, file=sys.stderr)
         raise SystemExit("No data collected from selected sources")
 
     merged = _merge_graphs(graphs)
+    visible, missing = graph_for_rendering(merged)
+    if missing:
+        merged.metadata["omitted_diagram_edges"] = len(missing)
+        print(f"Missing endpoints: {len(missing)} edge(s) only in graph JSON", file=sys.stderr)
 
     artifact_dir = out_dir / args.name if (args.artifact_folder or args.zip_artifacts) else out_dir
     json_path = artifact_dir / f"{args.name}.graph.json"
     mermaid_path = artifact_dir / f"{args.name}.mmd"
 
     render_json(merged, json_path)
-    render_mermaid(merged, mermaid_path, direction=args.direction)
+    render_mermaid(visible, mermaid_path, direction=args.direction)
     ferroprint_path = None
     if args.ferroprint:
         try:
             ferroprint_path = render_ferroprint(
-                merged,
+                visible,
                 artifact_dir / f"{args.name}.ferroprint.json",
                 name=args.name,
                 direction=args.direction,
@@ -847,11 +879,14 @@ def main() -> None:
         for output_format in args.diagram_format or []:
             rendered_diagrams.append(
                 render_with_diagrams(
-                    merged,
+                    visible,
                     artifact_dir / f"{args.name}.diagram",
                     output_format=output_format,
                     direction=args.direction,
                     title=args.diagram_title,
+                    wrap_width=args.diagram_wrap_width,
+                    icon_layout=args.diagram_icon_layout,
+                    icon_size=args.diagram_icon_size,
                 )
             )
     except (RuntimeError, ValueError) as exc:
@@ -875,6 +910,12 @@ def main() -> None:
                     f"label={unresolved['label']!r}"
                 )
     warnings = [f"{g.metadata.get('source', 'unknown')}: {warning}" for g in graphs for warning in g.metadata.get("warnings", [])]
+    warnings.extend(missing)
+    artifacts = [json_path, mermaid_path, *rendered_images, *rendered_diagrams]
+    if ferroprint_path:
+        artifacts.append(ferroprint_path)
+    if "drawio" in (args.diagram_format or []):
+        artifacts.append(artifact_dir / f"{args.name}.diagram.dot")
     bs_report = collect_blind_spots(errors=blind_spot_errors, empty_sources=blind_spot_empty, warnings=warnings)
     if bs_report["has_blind_spots"]:
         bs_json = artifact_dir / f"{args.name}.blindspots.json"
@@ -883,9 +924,18 @@ def main() -> None:
         write_blind_spots_md(bs_report, bs_md)
         print(f"Wrote {bs_json}")
         print(f"Wrote {bs_md}")
+        artifacts.extend([bs_json, bs_md])
 
     if args.zip_artifacts:
-        archive = shutil.make_archive(str(out_dir / args.name), "zip", root_dir=artifact_dir)
+        # The output directory can also contain stale results or unrelated user files.
+        archive = out_dir / f"{args.name}.zip"
+        with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as bundle:
+            for path in sorted(set(artifacts)):
+                # A fixed timestamp keeps identical runs byte-for-byte comparable.
+                info = zipfile.ZipInfo(path.name)
+                info.compress_type = zipfile.ZIP_DEFLATED
+                with bundle.open(info, "w") as target, path.open("rb") as source:
+                    shutil.copyfileobj(source, target)
         print(f"Wrote {archive}")
 
     print(f"Nodes: {len(merged.nodes)} | Edges: {len(merged.edges)}")

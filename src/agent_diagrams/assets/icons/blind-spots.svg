@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="192" height="192" role="img">
+  <title>Blind spot report</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#b45309"/>
+  <g fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M16 10h22l10 10v34H16Z M38 11v10h9"/>
+    <path d="M32 25v12m0 7v1" stroke-width="4"/>
+  </g>
+</svg>

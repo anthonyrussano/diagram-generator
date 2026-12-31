@@ -43,7 +43,7 @@ def test_node_id_mermaid_reserved_word(reserved):
 
 
 def test_escape_label_quotes():
-    assert _escape_label('say "hello"') == "say 'hello'"
+    assert _escape_label('say "hello"') == "say #quot;hello#quot;"
 
 
 def test_escape_label_newlines():

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="192" height="192" role="img">
+  <title>Review bundle</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0b756d"/>
+  <g fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m11 22 21-11 21 11v22L32 55 11 44Z M11 22l21 11 21-11M32 33v22"/>
+    <path d="m21 17 21 11v9" stroke="#99f6e4"/>
+  </g>
+</svg>

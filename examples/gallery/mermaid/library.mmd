@@ -1,0 +1,32 @@
+erDiagram
+    AUTHOR ||--o{ CREDIT : earns
+    BOOK ||--|{ CREDIT : has
+    BOOK ||--o{ COPY : printed_as
+    COPY ||--o{ LOAN : appears_in
+    MEMBER ||--o{ LOAN : borrows
+    AUTHOR {
+        int id PK
+        string name
+    }
+    CREDIT {
+        int author_id PK,FK
+        int book_id PK,FK
+    }
+    BOOK {
+        int id PK
+        string title
+    }
+    COPY {
+        string barcode PK
+        int book_id FK
+    }
+    MEMBER {
+        int id PK
+        string name
+    }
+    LOAN {
+        int id PK
+        string barcode FK
+        int member_id FK
+        date due
+    }

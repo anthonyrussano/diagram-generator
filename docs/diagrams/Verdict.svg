@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="pele pele-state" viewBox="0 0 625 683" width="625" height="683" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_fm:var(--pele-font-mono,monospace);font:16px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="state"><style>.pele {
+  --pele-bg: #ffffff;
+  --pele-fg: #1c1c1c;
+  --pele-muted: #656565;
+  --pele-line: #808080;
+  --pele-surface: #fcfcfc;
+  --pele-surface-alt: #f1f1f1;
+  --pele-border: #c9c9c9;
+}
+.pele .blue rect { fill: #c3e0ff; }
+.pele .orange rect { fill: #f0d3bf; }
+.pele .purple rect { fill: #e3d5ff; }
+.pele .yellow rect { fill: #f0dcbf; }
+.pele .teal rect { fill: #bfe3df; }
+.pele .tan rect { fill: #e5d9ce; }
+.pele .pink rect { fill: #ffcbe6; }
+.pele .breaks rect {
+  fill: #ffecee !important;
+  stroke: #e72e3b !important;
+  stroke-width: 2.5px !important;
+}
+.pele .breaks text {
+  fill: #cd2834 !important;
+}
+.pele .mayBreak rect {
+  fill: #fff3e6 !important;
+  stroke: #e8730c !important;
+  stroke-width: 2.5px !important;
+}
+.pele .mayBreak text {
+  fill: #b85a06 !important;
+}
+.pele .bugPath rect {
+  stroke: #1680f3 !important;
+  stroke-width: 2.5px !important;
+}
+.pele .repeats rect {
+  stroke: #9b35d6 !important;
+  stroke-width: 2.5px !important;
+  stroke-dasharray: 6 3;
+}
+@media (prefers-color-scheme: dark) {
+  .pele {
+    --pele-bg: #1f1f1f;
+    --pele-fg: #f5f5f5;
+    --pele-muted: #acacac;
+    --pele-line: #939393;
+    --pele-surface: #121212;
+    --pele-surface-alt: #2c2c2c;
+    --pele-border: #4e4e4e;
+  }
+  .pele .blue rect { fill: #1b3857; }
+  .pele .orange rect { fill: #573117; }
+  .pele .purple rect { fill: #3c2e57; }
+  .pele .yellow rect { fill: #573d17; }
+  .pele .teal rect { fill: #174641; }
+  .pele .tan rect { fill: #3d3127; }
+  .pele .pink rect { fill: #57233e; }
+  .pele .breaks rect {
+    fill: #2e2021 !important;
+    stroke: #cf2b35 !important;
+  }
+  .pele .breaks text {
+    fill: #ff6463 !important;
+  }
+  .pele .mayBreak rect {
+    fill: #2e2619 !important;
+    stroke: #d0700f !important;
+  }
+  .pele .mayBreak text {
+    fill: #ffa257 !important;
+  }
+  .pele .bugPath rect {
+    stroke: #116dd2 !important;
+  }
+  .pele .repeats rect {
+    stroke: #9a3fcf !important;
+  }
+}
+</style><g class="pele-clusters"><g class="pele-cluster pele-state-composite" data-id="legend"><rect x="250.48" y="8" width="366.27" height="112" rx="10" fill="var(--_a)" fill-opacity="0.5" stroke="var(--_b)"/><path d="M250.48,44H616.75" fill="none" stroke="var(--_b)"/><text class="pele-cluster-label" x="433.62" y="31.6" text-anchor="middle">Legend</text></g></g><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge pele-transition" data-id="edge0"><path d="M203.48,120L203.48,157"/><path class="pele-marker" d="M203.48,164L200.12,156L206.84,156Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge1"><path d="M157.89,208C157.89,217.25 104.24,217.25 104.24,226.5L104.24,270"/><path class="pele-marker" d="M104.24,277L100.88,269L107.6,269Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge2"><path d="M249.07,208C249.07,217.25 302.72,217.25 302.72,226.5L302.72,270"/><path class="pele-marker" d="M302.72,277L299.36,269L306.08,269Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge3"><path d="M292.48,321C292.48,363 197.15,363 197.15,405L197.15,511"/><path class="pele-marker" d="M197.15,518L193.79,510L200.51,510Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge4"><path d="M312.96,321C312.96,330.25 406.81,330.25 406.81,339.5L406.81,398"/><path class="pele-marker" d="M406.81,405L403.45,397L410.17,397Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge5"><path d="M143.1,562L143.1,624"/><path class="pele-marker" d="M143.1,631L139.74,623L146.46,623Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge6"><path d="M267.2,562L267.2,624"/><path class="pele-marker" d="M267.2,631L263.84,623L270.56,623Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge7"><path d="M457.96,449L457.96,511"/><path class="pele-marker" d="M457.96,518L454.6,510L461.32,510Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge8"><path d="M381.9,449C381.9,458.25 250.83,458.25 250.83,467.5L250.83,511"/><path class="pele-marker" d="M250.83,518L247.47,510L254.19,510Z" fill="var(--_l)" stroke="none"/></g></g><g class="pele-edge-labels" font-size="14"><g class="pele-edge-label" data-id="edge1"><rect x="61.34" y="228.5" width="85.8" height="21" rx="3" fill="var(--_bg)"/><text x="104.24" y="243.9" text-anchor="middle">checker fails</text></g><g class="pele-edge-label" data-id="edge2"><rect x="233.37" y="228.5" width="138.7" height="21" rx="3" fill="var(--_bg)"/><text x="302.72" y="243.9" text-anchor="middle">TLC returns a verdict</text></g><g class="pele-edge-label" data-id="edge3"><rect x="95.88" y="416.5" width="202.54" height="21" rx="3" fill="var(--_bg)"/><text x="197.15" y="431.9" text-anchor="middle">no image requested or no chart</text></g><g class="pele-edge-label" data-id="edge4"><rect x="319.55" y="341.5" width="174.53" height="36" rx="3" fill="var(--_bg)"/><text text-anchor="middle" xml:space="preserve"><tspan x="406.81" y="355.4">image requested and chart</tspan><tspan x="406.81" y="373.4">exists</tspan></text></g><g class="pele-edge-label" data-id="edge5"><rect x="80.74" y="582.5" width="124.72" height="21" rx="3" fill="var(--_bg)"/><text x="143.1" y="597.9" text-anchor="middle">checked rules hold</text></g><g class="pele-edge-label" data-id="edge6"><rect x="225.46" y="582.5" width="83.47" height="21" rx="3" fill="var(--_bg)"/><text x="267.2" y="597.9" text-anchor="middle">rule violated</text></g><g class="pele-edge-label" data-id="edge7"><rect x="419.34" y="469.5" width="77.24" height="21" rx="3" fill="var(--_bg)"/><text x="457.96" y="484.9" text-anchor="middle">render fails</text></g><g class="pele-edge-label" data-id="edge8"><rect x="207.15" y="469.5" width="87.37" height="21" rx="3" fill="var(--_bg)"/><text x="250.83" y="484.9" text-anchor="middle">image saved</text></g></g><g class="pele-nodes"><g class="pele-node pele-state blue" data-id="s0" transform="translate(203.48,186)"><rect x="-97.59" y="-22" width="195.18" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Check the TLA+ model</text></g><g class="pele-node pele-state orange" data-id="s1" transform="translate(104.24,299)"><rect x="-96.24" y="-22" width="192.48" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Checker error (exit 2+)</text></g><g class="pele-node pele-state blue" data-id="s2" transform="translate(302.72,299)"><rect x="-62.24" y="-22" width="124.48" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Report ready</text></g><g class="pele-node pele-state blue" data-id="s3" transform="translate(205.15,540)"><rect x="-83.13" y="-22" width="166.26" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Return TLC verdict</text></g><g class="pele-node pele-state blue" data-id="s4" transform="translate(406.81,427)"><rect x="-76.91" y="-22" width="153.82" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Render with Pele</text></g><g class="pele-node pele-state teal" data-id="s5" transform="translate(143.1,653)"><rect x="-36.01" y="-22" width="72.02" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Exit 0</text></g><g class="pele-node pele-state teal" data-id="s6" transform="translate(267.2,653)"><rect x="-36.01" y="-22" width="72.02" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Exit 1</text></g><g class="pele-node pele-state orange" data-id="s7" transform="translate(457.96,540)"><rect x="-88.02" y="-22" width="176.03" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Render error (exit 2)</text></g><g class="pele-node pele-state-start" data-id="root_start" transform="translate(203.48,113)"><circle r="7" fill="var(--_l)"/></g><g class="pele-node pele-state blue" data-id="lg0" transform="translate(312.27,82)"><rect x="-45.79" y="-22" width="91.58" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Running</text></g><g class="pele-node pele-state orange" data-id="lg1" transform="translate(438.51,82)"><rect x="-40.45" y="-22" width="80.9" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Failure</text></g><g class="pele-node pele-state teal" data-id="lg2" transform="translate(559.86,82)"><rect x="-40.9" y="-22" width="81.79" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Verdict</text></g></g></svg>

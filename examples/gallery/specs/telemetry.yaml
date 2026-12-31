@@ -1,0 +1,21 @@
+title: Service observability
+direction: LR
+icon_layout: left
+icon_size: 33
+wrap_width: 22
+graph_attr: {label: "", pad: 0.3, bgcolor: "#102438", ranksep: 0.45, nodesep: 0.35}
+node_attr: {fontname: DejaVu Sans, fontsize: 12, fontcolor: "#eef7ff", fillcolor: "#1c3850", color: "#4a6a84", margin: "0.18,0.13"}
+edge_attr: {fontname: DejaVu Sans, fontsize: 10, fontcolor: "#c6e0f1", penwidth: 1.6, color: "#9bc8f5"}
+nodes:
+  - {id: app, label: Checkout API, description: Instrumented service, icon: programming.language.Python}
+  - {id: metrics, label: Prometheus, description: Time series, icon: onprem.monitoring.Prometheus}
+  - {id: logs, label: Loki, description: Application logs, icon: onprem.logging.Loki}
+  - {id: traces, label: Jaeger, description: Request spans, icon: onprem.tracing.Jaeger}
+  - {id: dashboards, label: Grafana, description: Incident dashboard, icon: onprem.monitoring.Grafana}
+edges:
+  - {from: app, to: metrics, label: "GET /metrics", dir: back, color: "#ffb257"}
+  - {from: app, to: logs, label: Push logs, color: "#6ce3bb"}
+  - {from: app, to: traces, label: OTLP, color: "#bbacff"}
+  - {from: metrics, to: dashboards, label: PromQL, dir: back, color: "#ffb257"}
+  - {from: logs, to: dashboards, label: LogQL, dir: back, color: "#6ce3bb"}
+  - {from: traces, to: dashboards, label: Trace ID, dir: back, color: "#bbacff"}

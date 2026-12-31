@@ -75,6 +75,17 @@ is a tool/model error. Distinguish model-only failures from reproduced failures
 in the live system. Do not weaken invariants to force success. The standalone
 Python toolchain's regular container policy does not bootstrap Java/TLC.
 
+### Detailed architecture views
+
+Use [measured labels](docs/SPECS.md#detailed-nodes) to keep descriptions when
+adding icons. Start with `icon_layout: left` for compact rows or `above` for
+vertical flows. Put facts and qualifiers in each node's `description`. Review
+diagrams at README width and full size. Check every line against the source,
+including file types, conditions, and error branches. If labels or connectors
+crowd each other, adjust `wrap_width`, `ranksep`, `nodesep` or connector ports.
+The [README examples](docs/diagrams/README.md) exercise both icon positions,
+cluster grouping, conditional edges and editable exports.
+
 ## 3. Choose Data Sources
 
 Use one or more:
@@ -83,6 +94,10 @@ Use one or more:
 - `json` for existing graph-like JSON
 - `kubernetes` for manifests and optionally live cluster
 - `helm` charts via `--helm-chart` (rendered through `helm template`)
+
+Discovery skips the nested output directory and common dependency or VCS
+directories. Terraform JSON goes to the Terraform collector once. Other JSON
+files can still represent unrelated data, so use a dedicated input root.
 
 ## 4. Execute Collection
 
@@ -127,7 +142,9 @@ Validate:
 1. Output files exist.
 2. Node/edge count is printed.
 3. `.graph.json` has no duplicate node IDs.
-4. Requested output mode files exist (`.svg/.png/.diagram.<fmt>/.zip`).
+4. Check for `metadata.omitted_diagram_edges`. Canonical JSON retains those
+   relationships and the blind spot report explains the missing endpoints.
+5. Requested output mode files exist (`.svg/.png/.diagram.<fmt>/.zip`).
 
 For multiple authored specs, use `spec-batch` with repeated `--format` flags. Review its aggregate counts and inspect the rendered images at full resolution; Graphviz success alone does not prove that edge routing is readable.
 
@@ -144,6 +161,14 @@ For `diagram-gen mermaid`, report the `.mmd` and images; that mode has no
 graph JSON or native editable scene.
 
 ## 7. Common Gaps to Report
+
+The AWS CLI collector can retain inventory after individual service failures.
+When live kubectl collection fails, available manifests and Helm data can
+still produce a diagram. Review warnings before drawing conclusions. Live
+annotation uses an explicit namespace, kind and name when present. Without a
+mapping it accepts only one exact match on the ID or first label line.
+Unmatched resources do not establish a live status.
+
 
 For HCL, richer manifest relationships, editable draw.io exports, and trusted
 Python authoring, follow [docs/AUTHORING_AND_EXPORT.md](docs/AUTHORING_AND_EXPORT.md).

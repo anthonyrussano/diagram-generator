@@ -1,0 +1,15 @@
+flowchart TB
+    A([Candidate build]) --> B[Send 5% of traffic]
+    B --> C{Errors below 1%?}
+    C -->|No| D[Restore previous version]
+    C -->|Yes| E[Send 50% of traffic]
+    E --> F{Latency within budget?}
+    F -->|No| D
+    F -->|Yes| G([Complete rollout])
+    D --> H([Investigate regression])
+    classDef pass fill:#d5f6e6,stroke:#17835e,color:#104f42
+    classDef fail fill:#ffe7d8,stroke:#c95628,color:#81330a
+    classDef check fill:#e4efff,stroke:#476fba,color:#103568
+    class G pass
+    class D,H fail
+    class C,F check

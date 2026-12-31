@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -32,16 +33,34 @@ def collect_from_aws_cli(profile: str, region: str) -> GraphData:
     graph = GraphData(metadata={"source": "aws", "profile": profile, "region": region})
     base = ["aws", "--profile", profile, "--region", region]
 
-    vpcs = _run_json(base + ["ec2", "describe-vpcs"])
-    subnets = _run_json(base + ["ec2", "describe-subnets"])
-    instances = _run_json(base + ["ec2", "describe-instances"])
-    lambdas = _run_json(base + ["lambda", "list-functions"])
-    rds = _run_json(base + ["rds", "describe-db-instances"])
-    albs = _run_json(base + ["elbv2", "describe-load-balancers"])
-    s3 = _run_json(base + ["s3api", "list-buckets"])
-    ddb = _run_json(base + ["dynamodb", "list-tables"])
-    eks = _run_json(base + ["eks", "list-clusters"])
-    ecs = _run_json(base + ["ecs", "list-clusters"])
+    failures = []
+    succeeded = False
+
+    def query(service: str, operation: str) -> dict:
+        nonlocal succeeded
+        try:
+            result = _run_json(base + [service, operation])
+            succeeded = True
+            return result
+        except (subprocess.CalledProcessError, json.JSONDecodeError) as exc:
+            failures.append(f"aws {service} {operation}: {exc}")
+            return {}
+
+    vpcs = query("ec2", "describe-vpcs")
+    subnets = query("ec2", "describe-subnets")
+    instances = query("ec2", "describe-instances")
+    lambdas = query("lambda", "list-functions")
+    rds = query("rds", "describe-db-instances")
+    albs = query("elbv2", "describe-load-balancers")
+    s3 = query("s3api", "list-buckets")
+    ddb = query("dynamodb", "list-tables")
+    eks = query("eks", "list-clusters")
+    ecs = query("ecs", "list-clusters")
+
+    if failures:
+        graph.metadata["warnings"] = failures
+        if not succeeded:
+            raise RuntimeError("All AWS queries failed: " + "; ".join(failures))
 
     for v in vpcs.get("Vpcs", []):
         vid = v.get("VpcId", "unknown-vpc")
@@ -124,6 +143,8 @@ def collect_from_json(paths: list[Path]) -> GraphData:
         data = json.loads(path.read_text())
         if isinstance(data, dict) and "nodes" in data:
             for n in data.get("nodes", []):
+                if not isinstance(n.get("description", ""), str):
+                    raise ValueError(f"{path.name}: node {n.get('id')} description must be text")
                 graph.add_node(
                     Node(
                         id=str(n["id"]),
@@ -131,6 +152,7 @@ def collect_from_json(paths: list[Path]) -> GraphData:
                         kind=str(n.get("kind", "json.node")),
                         source="json",
                         attrs=n.get("attrs", {}),
+                        description=n.get("description", ""),
                     )
                 )
             for e in data.get("edges", []):
@@ -200,25 +222,40 @@ def collect_from_kubernetes(
         docs.extend(extra_docs)
 
     if use_live_cluster:
-        live = _run_json(["kubectl", "get", "all", "--all-namespaces", "-o", "json"])
-        docs.extend(live.get("items", []))
+        try:
+            live = _run_json(["kubectl", "get", "all", "--all-namespaces", "-o", "json"])
+            docs.extend(live.get("items", []))
+        except (OSError, subprocess.CalledProcessError, json.JSONDecodeError) as exc:
+            if not docs:
+                raise
+            warnings.append(f"Live kubectl collection failed: {exc}")
 
     graph = collect_kubernetes_objects(docs, metadata)
     graph.metadata["warnings"] = sorted(set(graph.metadata["warnings"] + warnings))
     return graph
 
 
-def discover_files(root: Path) -> dict[str, list[Path]]:
-    return {
-        "tf": sorted([p for p in root.rglob("*.tf") if p.is_file() and ".terraform" not in p.parts]),
-        "json": sorted([p for p in root.rglob("*.json") if p.is_file()]),
-        "tfstate": sorted([p for p in root.rglob("*.tfstate") if p.is_file()]),
-        "tfjson": sorted([p for p in root.rglob("*.tf.json") if p.is_file()]),
-        "k8s": sorted(
-            [
-                p
-                for p in root.rglob("*.y*ml")
-                if p.is_file() and any(k in str(p).lower() for k in ["k8s", "kube", "manif", "chart"])
-            ]
-        ),
-    }
+def discover_files(root: Path, *, output_dir: Path | None = None) -> dict[str, list[Path]]:
+    """Classify each file once. Never rediscover a nested run directory."""
+    result = {"tf": [], "json": [], "tfstate": [], "tfjson": [], "k8s": []}
+    exclude = {".terraform", ".git", ".venv", "node_modules", "__pycache__"}
+    output = output_dir.resolve() if output_dir else None
+    for directory, dirs, files in os.walk(root):
+        parent = Path(directory)
+        dirs[:] = [
+            name for name in dirs
+            if name not in exclude and (output is None or (parent / name).resolve() != output)
+        ]
+        for name in files:
+            path = parent / name
+            if not path.is_file():
+                continue
+            if name.endswith(".tf.json"):
+                result["tfjson"].append(path)
+            elif path.suffix in {".tf", ".json", ".tfstate"}:
+                result[path.suffix[1:]].append(path)
+            elif path.suffix in {".yaml", ".yml"} and any(
+                token in str(path).lower() for token in ("k8s", "kube", "manif", "chart")
+            ):
+                result["k8s"].append(path)
+    return {kind: sorted(paths) for kind, paths in result.items()}

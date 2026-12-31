@@ -1,0 +1,16 @@
+flowchart LR
+  k8s_demo_ConfigMap_settings["ConfigMap/settings"]
+  k8s_demo_Deployment_web["Deployment/web"]
+  k8s_demo_HorizontalPodAutoscaler_web["HorizontalPodAutoscaler/web"]
+  k8s_demo_Ingress_web["Ingress/web"]
+  k8s_demo_PersistentVolumeClaim_data["PersistentVolumeClaim/data"]
+  k8s_demo_Secret_credentials["Secret/credentials"]
+  k8s_demo_Service_web["Service/web"]
+  k8s_demo_ServiceAccount_web["ServiceAccount/web"]
+  k8s_demo_Deployment_web -->|reads| k8s_demo_ConfigMap_settings
+  k8s_demo_Deployment_web -->|uses| k8s_demo_PersistentVolumeClaim_data
+  k8s_demo_Deployment_web -->|reads| k8s_demo_Secret_credentials
+  k8s_demo_Deployment_web -->|uses| k8s_demo_ServiceAccount_web
+  k8s_demo_HorizontalPodAutoscaler_web -->|scales| k8s_demo_Deployment_web
+  k8s_demo_Ingress_web -->|routes_to| k8s_demo_Service_web
+  k8s_demo_Service_web -->|selects| k8s_demo_Deployment_web

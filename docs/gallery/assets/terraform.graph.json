@@ -1,0 +1,91 @@
+{
+  "metadata": {
+    "sources": [
+      {
+        "source": "terraform",
+        "inputs": [
+          "examples/terraform-hcl"
+        ],
+        "warnings": [],
+        "collection_mode": "static-declarations-and-state"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "tf:aws_instance.web",
+      "label": "aws_instance.web",
+      "kind": "tf.aws_instance",
+      "source": "terraform",
+      "attrs": {
+        "ami": "${data.aws_ami.linux.id}",
+        "instance_type": "t3.micro",
+        "subnet_id": "${aws_subnet.app.id}",
+        "depends_on": [
+          "${aws_vpc.main}"
+        ]
+      }
+    },
+    {
+      "id": "tf:aws_subnet.app",
+      "label": "aws_subnet.app",
+      "kind": "tf.aws_subnet",
+      "source": "terraform",
+      "attrs": {
+        "vpc_id": "${aws_vpc.main.id}",
+        "cidr_block": "10.42.1.0/24"
+      }
+    },
+    {
+      "id": "tf:aws_vpc.main",
+      "label": "aws_vpc.main",
+      "kind": "tf.aws_vpc",
+      "source": "terraform",
+      "attrs": {
+        "cidr_block": "10.42.0.0/16"
+      }
+    },
+    {
+      "id": "tf:data.aws_ami.linux",
+      "label": "data.aws_ami.linux",
+      "kind": "tf.aws_ami",
+      "source": "terraform",
+      "attrs": {
+        "most_recent": true,
+        "owners": [
+          "amazon"
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "src": "tf:aws_instance.web",
+      "dst": "tf:aws_subnet.app",
+      "rel": "references",
+      "source": "terraform",
+      "attrs": {}
+    },
+    {
+      "src": "tf:aws_instance.web",
+      "dst": "tf:aws_vpc.main",
+      "rel": "depends_on",
+      "source": "terraform",
+      "attrs": {}
+    },
+    {
+      "src": "tf:aws_instance.web",
+      "dst": "tf:data.aws_ami.linux",
+      "rel": "references",
+      "source": "terraform",
+      "attrs": {}
+    },
+    {
+      "src": "tf:aws_subnet.app",
+      "dst": "tf:aws_vpc.main",
+      "rel": "references",
+      "source": "terraform",
+      "attrs": {}
+    }
+  ]
+}

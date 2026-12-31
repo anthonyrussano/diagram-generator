@@ -1,0 +1,9 @@
+flowchart LR
+  tf_aws_instance_web["aws_instance.web"]
+  tf_aws_subnet_app["aws_subnet.app"]
+  tf_aws_vpc_main["aws_vpc.main"]
+  tf_data_aws_ami_linux["data.aws_ami.linux"]
+  tf_aws_instance_web -->|references| tf_aws_subnet_app
+  tf_aws_instance_web -->|depends_on| tf_aws_vpc_main
+  tf_aws_instance_web -->|references| tf_data_aws_ami_linux
+  tf_aws_subnet_app -->|references| tf_aws_vpc_main

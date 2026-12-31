@@ -1,0 +1,17 @@
+{
+  "nodes_added": [
+    "jobs",
+    "worker"
+  ],
+  "nodes_removed": [],
+  "edges_added": [
+    "api -> jobs (Queue)",
+    "client -> api (Submit)",
+    "jobs -> worker (Deliver)",
+    "worker -> bucket (Save)"
+  ],
+  "edges_removed": [
+    "api -> bucket (Save)",
+    "client -> api (Wait for PDF)"
+  ]
+}

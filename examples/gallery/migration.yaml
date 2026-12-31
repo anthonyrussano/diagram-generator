@@ -1,0 +1,29 @@
+title: Moving reports off the request path
+direction: LR
+icon_layout: above
+icon_size: 38
+wrap_width: 20
+graph_attr: {label: "", ranksep: 0.45, pad: 0.25, bgcolor: white}
+node_attr: {shape: plain, fontname: DejaVu Sans, fontsize: 12, fontcolor: "#203a54"}
+edge_attr: {fontname: DejaVu Sans, fontsize: 10, color: "#467893", fontcolor: "#2c4a65", penwidth: 1.5}
+states:
+  current:
+    nodes:
+      - &client {id: client, label: Analyst, description: Monthly report, icon: user}
+      - {id: api, label: Report API, description: Builds PDF inline, icon: aws.lambda}
+      - &bucket {id: bucket, label: S3, description: Private reports, icon: aws.s3}
+    edges:
+      - {from: client, to: api, label: Wait for PDF}
+      - {from: api, to: bucket, label: Save}
+  future:
+    nodes:
+      - *client
+      - {id: api, label: Report API, description: Returns job ID, icon: aws.lambda}
+      - {id: jobs, label: SQS, description: Report requests, icon: aws.sqs}
+      - {id: worker, label: PDF worker, description: Renders report, icon: aws.ecs}
+      - *bucket
+    edges:
+      - {from: client, to: api, label: Submit}
+      - {from: api, to: jobs, label: Queue}
+      - {from: jobs, to: worker, label: Deliver}
+      - {from: worker, to: bucket, label: Save}

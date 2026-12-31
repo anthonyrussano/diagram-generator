@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="pele pele-state" viewBox="0 0 648 781" width="648" height="781" style="max-width:100%;height:auto;--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_fm:var(--pele-font-mono,monospace);font:16px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="state"><style>.pele {
+  --pele-bg: #ffffff;
+  --pele-fg: #1c1c1c;
+  --pele-muted: #656565;
+  --pele-line: #808080;
+  --pele-surface: #fcfcfc;
+  --pele-surface-alt: #f1f1f1;
+  --pele-border: #c9c9c9;
+}
+.pele .blue rect { fill: #c3e0ff; }
+.pele .orange rect { fill: #f0d3bf; }
+.pele .purple rect { fill: #e3d5ff; }
+.pele .yellow rect { fill: #f0dcbf; }
+.pele .teal rect { fill: #bfe3df; }
+.pele .tan rect { fill: #e5d9ce; }
+.pele .pink rect { fill: #ffcbe6; }
+.pele .breaks rect {
+  fill: #ffecee !important;
+  stroke: #e72e3b !important;
+  stroke-width: 2.5px !important;
+}
+.pele .breaks text {
+  fill: #cd2834 !important;
+}
+.pele .mayBreak rect {
+  fill: #fff3e6 !important;
+  stroke: #e8730c !important;
+  stroke-width: 2.5px !important;
+}
+.pele .mayBreak text {
+  fill: #b85a06 !important;
+}
+.pele .bugPath rect {
+  stroke: #1680f3 !important;
+  stroke-width: 2.5px !important;
+}
+.pele .repeats rect {
+  stroke: #9b35d6 !important;
+  stroke-width: 2.5px !important;
+  stroke-dasharray: 6 3;
+}
+@media (prefers-color-scheme: dark) {
+  .pele {
+    --pele-bg: #1f1f1f;
+    --pele-fg: #f5f5f5;
+    --pele-muted: #acacac;
+    --pele-line: #939393;
+    --pele-surface: #121212;
+    --pele-surface-alt: #2c2c2c;
+    --pele-border: #4e4e4e;
+  }
+  .pele .blue rect { fill: #1b3857; }
+  .pele .orange rect { fill: #573117; }
+  .pele .purple rect { fill: #3c2e57; }
+  .pele .yellow rect { fill: #573d17; }
+  .pele .teal rect { fill: #174641; }
+  .pele .tan rect { fill: #3d3127; }
+  .pele .pink rect { fill: #57233e; }
+  .pele .breaks rect {
+    fill: #2e2021 !important;
+    stroke: #cf2b35 !important;
+  }
+  .pele .breaks text {
+    fill: #ff6463 !important;
+  }
+  .pele .mayBreak rect {
+    fill: #2e2619 !important;
+    stroke: #d0700f !important;
+  }
+  .pele .mayBreak text {
+    fill: #ffa257 !important;
+  }
+  .pele .bugPath rect {
+    stroke: #116dd2 !important;
+  }
+  .pele .repeats rect {
+    stroke: #9a3fcf !important;
+  }
+}
+</style><g class="pele-clusters"><g class="pele-cluster pele-state-composite" data-id="legend"><rect x="243.73" y="8" width="395.65" height="112" rx="10" fill="var(--_a)" fill-opacity="0.5" stroke="var(--_b)"/><path d="M243.73,44H639.38" fill="none" stroke="var(--_b)"/><text class="pele-cluster-label" x="441.56" y="31.6" text-anchor="middle">Legend</text></g></g><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge pele-transition" data-id="edge0"><path d="M196.73,120L196.73,157"/><path class="pele-marker" d="M196.73,164L193.37,156L200.09,156Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge1"><path d="M213.2,208C213.2,217.25 264.19,217.25 264.19,226.5L264.19,270"/><path class="pele-marker" d="M264.19,277L260.83,269L267.55,269Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge2"><path d="M180.27,208C180.27,242.5 82.7,242.5 82.7,277L82.7,383"/><path class="pele-marker" d="M82.7,390L79.34,382L86.06,382Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge3"><path d="M249.51,321C249.51,330.25 152.34,330.25 152.34,339.5L152.34,383"/><path class="pele-marker" d="M152.34,390L148.98,382L155.7,382Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge4"><path d="M278.87,321C278.87,330.25 334.03,330.25 334.03,339.5L334.03,383"/><path class="pele-marker" d="M334.03,390L330.67,382L337.39,382Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge5"><path d="M280.65,434C280.65,443.25 208.66,443.25 208.66,452.5L208.66,496"/><path class="pele-marker" d="M208.66,503L205.3,495L212.02,495Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge6"><path d="M387.41,434C387.41,443.25 459.4,443.25 459.4,452.5L459.4,496"/><path class="pele-marker" d="M459.4,503L456.04,495L462.76,495Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge7"><path d="M514.05,547L514.05,722"/><path class="pele-marker" d="M514.05,729L510.69,721L517.41,721Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge8"><path d="M404.75,547L404.75,609"/><path class="pele-marker" d="M404.75,616L401.39,608L408.11,608Z" fill="var(--_l)" stroke="none"/></g><g class="pele-edge pele-transition" data-id="edge9"><path d="M404.75,660L404.75,722"/><path class="pele-marker" d="M404.75,729L401.39,721L408.11,721Z" fill="var(--_l)" stroke="none"/></g></g><g class="pele-edge-labels" font-size="14"><g class="pele-edge-label" data-id="edge1"><rect x="207.67" y="228.5" width="113.04" height="21" rx="3" fill="var(--_bg)"/><text x="264.19" y="243.9" text-anchor="middle">sources selected</text></g><g class="pele-edge-label" data-id="edge2"><rect x="44.46" y="288.5" width="76.47" height="21" rx="3" fill="var(--_bg)"/><text x="82.7" y="303.9" text-anchor="middle">no sources</text></g><g class="pele-edge-label" data-id="edge3"><rect x="92.7" y="341.5" width="119.29" height="21" rx="3" fill="var(--_bg)"/><text x="152.34" y="356.9" text-anchor="middle">no graph returned</text></g><g class="pele-edge-label" data-id="edge4"><rect x="273.99" y="341.5" width="120.07" height="21" rx="3" fill="var(--_bg)"/><text x="334.03" y="356.9" text-anchor="middle">at least one graph</text></g><g class="pele-edge-label" data-id="edge5"><rect x="144.35" y="454.5" width="128.61" height="21" rx="3" fill="var(--_bg)"/><text x="208.66" y="469.9" text-anchor="middle">optional export fails</text></g><g class="pele-edge-label" data-id="edge6"><rect x="402.1" y="454.5" width="114.6" height="21" rx="3" fill="var(--_bg)"/><text x="459.4" y="469.9" text-anchor="middle">exports complete</text></g><g class="pele-edge-label" data-id="edge7"><rect x="489.43" y="627.5" width="49.24" height="21" rx="3" fill="var(--_bg)"/><text x="514.05" y="642.9" text-anchor="middle">no ZIP</text></g><g class="pele-edge-label" data-id="edge8"><rect x="356.78" y="567.5" width="95.93" height="21" rx="3" fill="var(--_bg)"/><text x="404.75" y="582.9" text-anchor="middle">ZIP requested</text></g><g class="pele-edge-label" data-id="edge9"><rect x="357.57" y="680.5" width="94.37" height="21" rx="3" fill="var(--_bg)"/><text x="404.75" y="695.9" text-anchor="middle">archive saved</text></g></g><g class="pele-nodes"><g class="pele-node pele-state blue" data-id="s0" transform="translate(196.73,186)"><rect x="-68.46" y="-22" width="136.93" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Select sources</text></g><g class="pele-node pele-state blue" data-id="s1" transform="translate(264.19,299)"><rect x="-66.68" y="-22" width="133.36" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Run collectors</text></g><g class="pele-node pele-state orange" data-id="s2" transform="translate(90.7,412)"><rect x="-82.7" y="-22" width="165.39" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Stop before writing</text></g><g class="pele-node pele-state blue" data-id="s3" transform="translate(334.03,412)"><rect x="-105.38" y="-22" width="210.75" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Merge graphs and export</text></g><g class="pele-node pele-state orange" data-id="s4" transform="translate(208.66,525)"><rect x="-97.38" y="-22" width="194.75" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Stop with partial output</text></g><g class="pele-node pele-state blue" data-id="s5" transform="translate(459.4,525)"><rect x="-113.37" y="-22" width="226.74" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Write any blind spot reports</text></g><g class="pele-node pele-state teal" data-id="s6" transform="translate(459.4,751)"><rect x="-113.84" y="-22" width="227.68" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Print node and edge counts</text></g><g class="pele-node pele-state blue" data-id="s7" transform="translate(404.75,638)"><rect x="-54.68" y="-22" width="109.36" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Create ZIP</text></g><g class="pele-node pele-state-start" data-id="root_start" transform="translate(196.73,113)"><circle r="7" fill="var(--_l)"/></g><g class="pele-node pele-state blue" data-id="lg0" transform="translate(305.52,82)"><rect x="-45.79" y="-22" width="91.58" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Running</text></g><g class="pele-node pele-state orange" data-id="lg1" transform="translate(437.12,82)"><rect x="-45.8" y="-22" width="91.6" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Stopped</text></g><g class="pele-node pele-state teal" data-id="lg2" transform="translate(573.15,82)"><rect x="-50.23" y="-22" width="100.46" height="44" rx="10" fill="var(--_s)" stroke="var(--_b)"/><text class="pele-label" x="0" y="5.6" text-anchor="middle">Complete</text></g></g></svg>

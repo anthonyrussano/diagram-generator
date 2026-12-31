@@ -40,6 +40,21 @@ DIAGRAM_PROVIDER_ORDER = (
 )
 
 
+# Project-authored pictograms, deliberately available only by qualified name.
+WORKFLOW_ICONS = {
+    "GraphData": "graph-data",
+    "Collectors": "collectors",
+    "BlindSpots": "blind-spots",
+    "ReviewBundle": "review-bundle",
+    "Mermaid": "mermaid",
+    "Graphviz": "graphviz",
+    "Drawio": "drawio",
+    "Ferroprint": "ferroprint",
+    "TLC": "tlc",
+    "Json": "json",
+    "Statechart": "statechart",
+}
+
 # Stable aliases used by collectors, specs, and common human-written graph kinds.
 # The dynamic catalog below additionally exposes every public icon shipped by the
 # installed diagrams package as provider.category.icon.
@@ -47,6 +62,8 @@ ICON_ALIASES: dict[str, str] = {
     "aws.alb": "diagrams.aws.network.ALB",
     "aws.elb": "diagrams.aws.network.ELB",
     "aws.vpc": "diagrams.aws.network.VPC",
+    **{f"custom.workflow.{name}": f"asset:{stem}.png" for name, stem in WORKFLOW_ICONS.items()},
+    "aws.subnet": "diagrams.generic.network.Subnet",
     "aws.subnet.private": "diagrams.aws.network.PrivateSubnet",
     "aws.subnet.public": "diagrams.aws.network.PublicSubnet",
     "aws.tgw": "diagrams.aws.network.TransitGateway",
@@ -423,8 +440,7 @@ def _lookup_named_icon(value: str, *, allow_ambiguous_short_names: bool) -> str 
     # unqualified short names at all: see _builtin_short_name_aliases.
     if allow_ambiguous_short_names:
         short_names = _builtin_short_name_aliases()
-        if key in short_names:
-            return short_names[key]
+        return short_names.get(key)
 
     # Per-token fallback only draws from the small, hand-reviewed `explicit`
     # aliases, never the dynamically discovered builtin catalog at all (even
@@ -502,6 +518,10 @@ def list_icon_catalog(*, search: str | None = None, provider: str | None = None)
         )
     )
 
+    icons.extend(
+        IconInfo(f"custom.workflow.{name}", f"asset:{stem}.png", "custom", "workflow")
+        for name, stem in WORKFLOW_ICONS.items()
+    )
     if provider:
         provider_key = provider.casefold()
         icons = [icon for icon in icons if icon.provider.casefold() == provider_key]

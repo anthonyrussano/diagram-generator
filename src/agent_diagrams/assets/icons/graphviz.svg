@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="192" height="192" role="img">
+  <title>Graphviz layout</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#126b84"/>
+  <g fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="32" cy="15" rx="12" ry="6"/>
+    <path d="M32 22v7H15v9m17-9h17v9M11 34l4 4 4-4m26 0 4 4 4-4"/>
+    <ellipse cx="15" cy="46" rx="10" ry="6"/>
+    <ellipse cx="49" cy="46" rx="10" ry="6"/>
+  </g>
+</svg>

@@ -14,3 +14,8 @@ diagrams that use brand icons.
 `network-interface.svg` is an original, provider-neutral network-interface
 glyph authored for this project. `network-interface.png` is its rasterization
 for Graphviz compatibility. Neither asset contains third-party branding.
+
+The `custom.workflow.*` pictograms are original illustrations for this
+project. Product names describe their intended use. These symbols are
+unofficial and carry no third-party logos. The SVGs are the editable sources.
+Regenerate each adjacent PNG with `rsvg-convert name.svg -o name.png`.

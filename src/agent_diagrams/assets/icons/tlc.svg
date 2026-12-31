@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="192" height="192" role="img">
+  <title>TLA+ model checking</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#5741ab"/>
+  <g fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M23 13H13v38h10m18-38h10v38H41"/>
+    <path d="m21 32 8 8 15-17" stroke="#d9f99d" stroke-width="4"/>
+  </g>
+</svg>

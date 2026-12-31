@@ -24,11 +24,13 @@ _RESERVED_NODE_IDS = {
 
 
 def _escape_label(text: str) -> str:
-    return text.replace('"', "'").replace("\n", "<br/>")
+    escaped = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return escaped.replace('"', "#quot;").replace("\n", "<br/>")
 
 
 def _escape_rel(text: str) -> str:
-    return text.replace('"', "'").replace("\n", " ")
+    value = _escape_label(text.replace("\n", " ")).replace("|", "#124;")
+    return value if re.fullmatch(r"[\w .-]+", value) else f'"{value}"'
 
 
 def _node_id(value: str) -> str:
@@ -69,7 +71,8 @@ def render_mermaid(graph: GraphData, output_path: Path, direction: str = "LR") -
     id_map = _stable_node_id_map(graph)
 
     for node in graph.nodes:
-        lines.append(f'  {id_map[node.id]}["{_escape_label(node.label)}"]')
+        text = node.label + ("\n" + node.description if node.description else "")
+        lines.append(f'  {id_map[node.id]}["{_escape_label(text)}"]')
 
     for edge in graph.edges:
         src = id_map[edge.src]

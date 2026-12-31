@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import warnings
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -9,18 +10,21 @@ import yaml
 
 from .icon_catalog import resolve_spec_icon
 from .renderers.diagrams_renderer import (
+    DEFAULT_LABEL_WIDTH,
     _inline_svg_image_refs,
+    detailed_node,
+    icon_file,
     load_icon_factory,
     wrap_graphviz_label,
 )
 
 try:
-    from diagrams import Cluster, Diagram, Edge, Node
+    from diagrams import Cluster, Diagram, Node
     from diagrams.generic.blank import Blank
 
     DIAGRAMS_IMPORT_ERROR = None
 except Exception as exc:  # pragma: no cover - environment dependent
-    Cluster = Diagram = Edge = Node = Blank = None
+    Cluster = Diagram = Node = Blank = None
     DIAGRAMS_IMPORT_ERROR = exc
 
 
@@ -63,6 +67,7 @@ STATUS_STYLES: dict[str, dict[str, str]] = {
     "failed": {"fontcolor": "#b91c1c", "color": "#b91c1c"},
     "crashloop": {"fontcolor": "#b91c1c", "color": "#b91c1c"},
     "error": {"fontcolor": "#b91c1c", "color": "#b91c1c"},
+    "scaled-down": {"fontcolor": "#526674", "color": "#526674"},
     "pending": {"fontcolor": "#6b7280", "color": "#6b7280"},
     "unknown": {"fontcolor": "#6b7280", "color": "#6b7280"},
 }
@@ -92,7 +97,9 @@ def load_data_file(path: Path) -> dict[str, Any]:
 
 
 def normalize_state_spec(spec: dict[str, Any], state: str | None = None) -> dict[str, Any]:
-    if "states" in spec and isinstance(spec["states"], dict):
+    if "states" in spec:
+        if not isinstance(spec["states"], dict) or not spec["states"]:
+            raise ValueError("Spec 'states' must be a nonempty object.")
         states = spec["states"]
         if state:
             if state not in states:
@@ -118,6 +125,17 @@ def normalize_state_spec(spec: dict[str, Any], state: str | None = None) -> dict
 def _validate_mapping(value: Any, location: str) -> None:
     if not isinstance(value, dict):
         raise ValueError(f"'{location}' must be an object.")
+
+
+def _graphviz_attrs(value: dict, location: str) -> dict[str, str]:
+    """YAML often supplies numeric dimensions and boolean layout switches."""
+    _validate_mapping(value, location)
+    result = {}
+    for key, item in value.items():
+        if not isinstance(key, str) or not isinstance(item, (int, float, str)):
+            raise ValueError(f"{location}.{key} must have a string key and a scalar value.")
+        result[key] = str(item).lower() if isinstance(item, bool) else str(item)
+    return result
 
 
 def _validate_collection(spec: dict[str, Any], key: str) -> list[dict[str, Any]]:
@@ -153,6 +171,14 @@ def _validate_cluster_hierarchy(clusters: list[dict[str, Any]]) -> None:
         visit(cluster_id)
 
 
+def _validate_layout(options: dict, location: str) -> None:
+    if options.get("icon_layout", "above") not in ("above", "left"):
+        raise ValueError(f"{location} icon_layout must be 'above' or 'left'.")
+    for key in ("wrap_width", "icon_size"):
+        if key in options and (type(options[key]) is not int or options[key] < 1):
+            raise ValueError(f"{location} {key} must be a positive integer.")
+
+
 def validate_spec(spec: dict[str, Any]) -> None:
     nodes = _validate_collection(spec, "nodes")
     edges = _validate_collection(spec, "edges")
@@ -164,18 +190,45 @@ def validate_spec(spec: dict[str, Any]) -> None:
 
     for key in ("graph_attr", "node_attr", "edge_attr"):
         if key in spec:
-            _validate_mapping(spec[key], key)
+            _graphviz_attrs(spec[key], key)
 
+    if spec.get("edge_attr", {}).get("dir", "forward") not in ("forward", "back", "none", "both"):
+        raise ValueError("Invalid edge_attr.dir. Use forward, back, none or both.")
+    _validate_layout(spec, "Spec")
     node_ids: set[str] = set()
-    for node in nodes:
+    render_ids: set[str] = set()
+    for index, node in enumerate(nodes):
         node_id = node.get("id")
         if not isinstance(node_id, str) or not node_id.strip():
             raise ValueError("Every node must include 'id'.")
         if node_id in node_ids:
             raise ValueError(f"Duplicate node id: '{node_id}'.")
         node_ids.add(node_id)
+        _validate_layout(node, f"Node '{node_id}'")
+        if "description" in node and not isinstance(node["description"], str):
+            raise ValueError(f"Node '{node_id}' description must be a string.")
+        if "icon" in node:
+            icon = node["icon"]
+            if not isinstance(icon, str) or not icon.strip():
+                raise ValueError(f"Node '{node_id}' icon must be a nonempty string.")
+            if DIAGRAMS_IMPORT_ERROR is not None:
+                warnings.warn(
+                    "Icon verification skipped. Use the repository container or install "
+                    "the render extra to check icon names and assets.", stacklevel=2
+                )
+            else:
+                ref = resolve_spec_icon(icon)
+                if not ref:
+                    raise ValueError(f"Node '{node_id}' references unknown icon '{icon}'.")
+                icon_file(ref)
         if "attrs" in node:
-            _validate_mapping(node["attrs"], f"node '{node_id}' attrs")
+            _graphviz_attrs(node["attrs"], f"node '{node_id}' attrs")
+        render_id = node.get("attrs", {}).get("nodeid", f"dg_{index}")
+        if not isinstance(render_id, str) or not render_id:
+            raise ValueError(f"Node '{node_id}' attrs.nodeid must be a nonempty string.")
+        if render_id in render_ids:
+            raise ValueError(f"Duplicate Graphviz nodeid: {render_id}")
+        render_ids.add(render_id)
 
     cluster_ids: set[str] = set()
     for cluster in clusters:
@@ -189,7 +242,7 @@ def validate_spec(spec: dict[str, Any]) -> None:
         if parent is not None and (not isinstance(parent, str) or not parent.strip()):
             raise ValueError(f"Cluster '{cluster_id}' parent must be a non-empty string.")
         if "graph_attr" in cluster:
-            _validate_mapping(cluster["graph_attr"], f"cluster '{cluster_id}' graph_attr")
+            _graphviz_attrs(cluster["graph_attr"], f"cluster '{cluster_id}' graph_attr")
 
     _validate_cluster_hierarchy(clusters)
 
@@ -215,6 +268,8 @@ def validate_spec(spec: dict[str, Any]) -> None:
             )
         if "attrs" in edge:
             _validate_mapping(edge["attrs"], f"edge '{src} -> {dst}' attrs")
+        if edge_attributes(edge).get("dir", "forward") not in ("forward", "back", "none", "both"):
+            raise ValueError(f"Edge '{src} -> {dst}' has invalid dir.")
 
 
 def spec_counts(spec: dict[str, Any]) -> dict[str, int]:
@@ -231,7 +286,7 @@ def edge_attributes(edge: dict[str, Any]) -> dict[str, Any]:
         value = edge.get(key)
         if value is not None:
             attrs[key] = value
-    return attrs
+    return _graphviz_attrs(attrs, "edge attributes")
 
 
 def _resolve_icon(icon: str | None, *, node_id: str):
@@ -283,40 +338,53 @@ def render_spec_diagram(
     render_direction = direction or str(spec.get("direction") or "TB")
 
     graph_attr = dict(DEFAULT_GRAPH_ATTR)
-    graph_attr.update(spec.get("graph_attr") or {})
+    graph_attr.update(_graphviz_attrs(spec.get("graph_attr", {}), "graph_attr"))
 
     node_attr = dict(DEFAULT_NODE_ATTR)
-    node_attr.update(spec.get("node_attr") or {})
+    node_attr.update(_graphviz_attrs(spec.get("node_attr", {}), "node_attr"))
     plain_node_attr = _plain_node_attributes(spec.get("node_attr") or {})
 
     edge_attr = dict(DEFAULT_EDGE_ATTR)
-    edge_attr.update(spec.get("edge_attr") or {})
+    edge_attr.update(_graphviz_attrs(spec.get("edge_attr", {}), "edge_attr"))
 
     nodes_by_cluster: dict[str | None, list[dict[str, Any]]] = defaultdict(list)
-    for node in spec.get("nodes", []):
+    default_ids = {}
+    for index, node in enumerate(spec.get("nodes", [])):
         nodes_by_cluster[node.get("cluster")].append(node)
+        default_ids[node["id"]] = f"dg_{index}"
 
     cluster_children = _build_cluster_children(spec.get("clusters", []))
     node_objs: dict[str, Any] = {}
 
     def render_nodes_for_cluster(cluster_id: str | None) -> None:
         for node in nodes_by_cluster.get(cluster_id, []):
-            icon_class = _resolve_icon(node.get("icon"), node_id=node["id"])
+            icon = node.get("icon")
             label = str(node.get("label") or node.get("name") or node["id"])
 
-            node_kwargs: dict[str, str] = {}
+            node_kwargs = {"nodeid": default_ids[node["id"]]}
             if not node.get("icon"):
                 node_kwargs.update(plain_node_attr)
             status = str(node.get("status", "")).lower()
             if status in STATUS_STYLES:
                 node_kwargs.update(STATUS_STYLES[status])
-            node_kwargs.update(node.get("attrs") or {})
+            node_kwargs.update(_graphviz_attrs(node.get("attrs", {}), "attrs"))
 
-            node_objs[node["id"]] = icon_class(wrap_graphviz_label(label), **node_kwargs)
+            width = node.get("wrap_width", spec.get("wrap_width", DEFAULT_LABEL_WIDTH))
+            layout = node.get("icon_layout", spec.get("icon_layout"))
+            size = node.get("icon_size", spec.get("icon_size"))
+            if "description" in node or (icon and (layout or size)):
+                node_objs[node["id"]] = detailed_node(
+                    label, resolve_spec_icon(icon), attrs=node_kwargs,
+                    description=node.get("description", ""), layout=layout or "above",
+                    size=size or 48, width=width,
+                )
+            else:
+                icon_class = _resolve_icon(icon, node_id=node["id"])
+                node_objs[node["id"]] = icon_class(wrap_graphviz_label(label, width=width), **node_kwargs)
 
     def render_cluster(cluster: dict[str, Any]) -> None:
         label = str(cluster.get("label") or cluster["id"])
-        with Cluster(label, graph_attr=cluster.get("graph_attr")):
+        with Cluster(label, graph_attr=_graphviz_attrs(cluster.get("graph_attr", {}), "graph_attr")):
             render_nodes_for_cluster(cluster["id"])
             for child in cluster_children.get(cluster["id"], []):
                 render_cluster(child)
@@ -333,23 +401,15 @@ def render_spec_diagram(
         graph_attr=graph_attr,
         node_attr=node_attr,
         edge_attr=edge_attr,
-    ):
+    ) as diagram:
         render_nodes_for_cluster(None)
         for root_cluster in cluster_children.get(None, []):
             render_cluster(root_cluster)
 
         for edge in spec.get("edges", []):
-            src = node_objs[edge["from"]]
-            dst = node_objs[edge["to"]]
-            edge_obj = Edge(**edge_attributes(edge))
-
-            mode = str(edge.get("mode", "forward")).lower()
-            if mode == "reverse":
-                dst >> edge_obj >> src
-            elif mode == "undirected":
-                src - edge_obj - dst
-            else:
-                src >> edge_obj >> dst
+            src, dst, attrs = _edge_layout(edge, edge_attr)
+            # Diagrams' operators overwrite explicit Graphviz directions and fonts.
+            diagram.dot.edge(node_objs[src].nodeid, node_objs[dst].nodeid, **attrs)
 
     output_path = output_prefix.parent / f"{output_prefix.name}.{output_format}"
     if output_format == "drawio":
@@ -361,11 +421,35 @@ def render_spec_diagram(
     return output_path
 
 
-def _normalize_edge(edge: dict[str, Any]) -> tuple[str, str, str]:
-    return (
-        str(edge.get("from", "")),
-        str(edge.get("to", "")),
-        str(edge.get("label", "")),
+def _edge_layout(edge: dict, defaults: dict) -> tuple[str, str, dict]:
+    src, dst = edge["from"], edge["to"]
+    attrs = {**defaults, **edge_attributes(edge)}
+    mode = edge.get("mode", "forward").lower()
+    if mode == "reverse":
+        src, dst = dst, src
+    elif mode == "undirected":
+        attrs["dir"] = "none"
+    return src, dst, attrs
+
+
+def _semantic_edges(spec: dict) -> set[tuple[str, str, str, str]]:
+    result = set()
+    for edge in spec.get("edges", []):
+        src, dst, attrs = _edge_layout(edge, spec.get("edge_attr", {}))
+        direction = attrs.get("dir", "forward")
+        if direction == "back":
+            src, dst = dst, src
+        if direction in {"none", "both"} and dst < src:
+            src, dst = dst, src
+        arrow = {"none": "--", "both": "<->"}.get(direction, "->")
+        result.add((src, arrow, dst, attrs.get("label", "")))
+    return result
+
+
+def _describe_edges(edges: set[tuple[str, str, str, str]]) -> list[str]:
+    return sorted(
+        f"{src} {arrow} {dst}" + (f" ({label})" if label else "")
+        for src, arrow, dst, label in edges
     )
 
 
@@ -373,24 +457,14 @@ def compare_specs(current_spec: dict[str, Any], future_spec: dict[str, Any]) -> 
     cur_nodes = {str(node["id"]) for node in current_spec.get("nodes", [])}
     fut_nodes = {str(node["id"]) for node in future_spec.get("nodes", [])}
 
-    cur_edges = {_normalize_edge(edge) for edge in current_spec.get("edges", [])}
-    fut_edges = {_normalize_edge(edge) for edge in future_spec.get("edges", [])}
+    cur_edges = _semantic_edges(current_spec)
+    fut_edges = _semantic_edges(future_spec)
 
     return {
         "nodes_added": sorted(fut_nodes - cur_nodes),
         "nodes_removed": sorted(cur_nodes - fut_nodes),
-        "edges_added": sorted(
-            [
-                " -> ".join((src, dst)) + (f" ({label})" if label else "")
-                for src, dst, label in (fut_edges - cur_edges)
-            ]
-        ),
-        "edges_removed": sorted(
-            [
-                " -> ".join((src, dst)) + (f" ({label})" if label else "")
-                for src, dst, label in (cur_edges - fut_edges)
-            ]
-        ),
+        "edges_added": _describe_edges(fut_edges - cur_edges),
+        "edges_removed": _describe_edges(cur_edges - fut_edges),
     }
 
 

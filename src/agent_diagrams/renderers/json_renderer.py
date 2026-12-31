@@ -13,6 +13,7 @@ def render_json(graph: GraphData, output_path: Path) -> Path:
             {
                 "id": n.id,
                 "label": n.label,
+                **({"description": n.description} if n.description else {}),
                 "kind": n.kind,
                 "source": n.source,
                 "attrs": n.attrs,

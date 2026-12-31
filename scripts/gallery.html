@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagram gallery · diagram-gen</title>
+<link rel="stylesheet" href="gallery/site.css">
+<script defer src="gallery/site.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav><a href="$repo"><svg aria-hidden="true" viewBox="0 0 30 30"><path d="M6 7v16h18M6 15h18" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="6" cy="6" r="4"/><circle cx="24" cy="15" r="4"/><circle cx="24" cy="23" r="4"/></g></svg>diagram-gen</a>
+    <a href="$repo/tree/main/examples">Example files ↗</a></nav>
+    <h1>Diagram gallery</h1>
+    <p>Explore $count examples. Open an image at full size, edit its source or copy the command to build your own.</p>
+    <details><summary>Run the examples locally</summary>
+      <p>Clone the <a href="$repo">repository</a> and run <code>./scripts/build-container.sh</code> at its root.
+      Run the command on a card from the same directory. Only execute trusted Python scripts.
+      For TLA+ examples, follow the <a href="$repo/blob/main/docs/diagrams/README.md#state-charts">statechart setup</a> first.</p>
+    </details>
+  </div>
+</header>
+<main class="wrap">
+  <div class="controls" hidden>
+    <div role="group" aria-label="Filter examples"><button type="button" aria-pressed="true">All</button> $filters</div>
+    <input type="search" aria-label="Search examples" placeholder="Search examples">
+  </div>
+  <div class="status"><span aria-live="polite">$count examples</span> · Sample systems and data are illustrative. Project diagrams describe diagram-gen.</div>
+  <div class="grid">
+$cards
+  </div>
+  <footer><a href="$repo">Project on GitHub ↗</a> <a href="#">Back to top ↑</a></footer>
+</main>
+</body>
+</html>

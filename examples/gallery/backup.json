@@ -1,0 +1,16 @@
+{
+  "metadata": {"source": "illustrative backup plan"},
+  "nodes": [
+    {"id":"source","label":"Orders","kind":"aws.rds","description":"Production database"},
+    {"id":"backup","label":"Nightly export","kind":"aws.s3","description":"Parquet objects"},
+    {"id":"replica","label":"Secondary copy","kind":"aws.s3","description":"Recovery region"},
+    {"id":"audit","label":"Validation job","kind":"aws.lambda","description":"Check export manifest"},
+    {"id":"alert","label":"Operations","kind":"aws.sns","description":"Notify on failure"}
+  ],
+  "edges": [
+    {"src":"source","dst":"backup","rel":"snapshot export"},
+    {"src":"backup","dst":"replica","rel":"replication"},
+    {"src":"backup","dst":"audit","rel":"manifest created"},
+    {"src":"audit","dst":"alert","rel":"missing files"}
+  ]
+}

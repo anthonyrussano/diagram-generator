@@ -96,6 +96,28 @@ def _image_style(item: dict, asset_dir: Path) -> dict[str, str]:
     }
 
 
+def _detailed_cell(item: dict, style: dict[str, str], asset_dir: Path) -> str:
+    """Translate only diagram-gen's measured table into one editable label cell."""
+    table = ET.fromstring(item["label"])
+    for br in table.iter("BR"):
+        br.text = "\n"
+    image = table.find(".//TD[IMG]")
+    if item.get("shape") in {"none", "plain", "plaintext"}:
+        style.update(strokeColor="none", fillColor="none")
+    if image is not None:
+        size = image.attrib["WIDTH"]
+        left = item["dg_layout"] == "left"
+        data = _image_style({"image": image.find("IMG").attrib["SRC"]}, asset_dir)
+        style.update(
+            shape="label", image=data["image"], imageWidth=size, imageHeight=size,
+            imageAlign="left" if left else "center",
+            imageVerticalAlign="middle" if left else "top",
+            align="left" if left else "center",
+        )
+        style["spacingLeft" if left else "spacingTop"] = str(int(size) + 5)
+    return "".join(table.itertext())
+
+
 def _bend_points(edge: dict) -> list[tuple[float, float]]:
     points: list[tuple[float, float]] = []
     for token in edge.get("pos", "").replace(";", " ").split():
@@ -205,12 +227,16 @@ def layout_to_drawio(
             width, height = float(item["width"]) * 72, float(item["height"]) * 72
             x, y = x - width / 2, y + height / 2
         style = _style(item, cluster=index in clusters)
-        style.update(_image_style(item, asset_dir))
+        if item.get("dg_layout") in {"above", "left"} and item.get("label", "").startswith("<TABLE "):
+            label = _detailed_cell(item, style, asset_dir)
+        else:
+            label = _label(item)
+            style.update(_image_style(item, asset_dir))
         cell = ET.SubElement(
             root,
             "mxCell",
             id=f"v{index}",
-            value=_label(item),
+            value=label,
             vertex="1",
             parent=f"v{parent}" if parent is not None else "1",
             style=_style_string(style),

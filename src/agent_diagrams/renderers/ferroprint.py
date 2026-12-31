@@ -110,7 +110,7 @@ def render_ferroprint(
                     "w": width,
                     "h": height,
                     "label": node.label,
-                    "sub": "",
+                    "sub": node.description,
                 }
             )
 

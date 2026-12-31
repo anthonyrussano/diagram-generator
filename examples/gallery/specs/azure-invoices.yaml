@@ -1,0 +1,20 @@
+title: Invoice intake on Azure
+direction: TB
+icon_layout: left
+icon_size: 36
+wrap_width: 25
+graph_attr: {label: "", pad: 0.25, ranksep: 0.55, nodesep: 0.4, bgcolor: white}
+node_attr: {fontname: DejaVu Sans, fontsize: 12, fontcolor: "#18304b", color: "#abc9e8", fillcolor: "#f1f7ff", margin: "0.16,0.12"}
+edge_attr: {fontname: DejaVu Sans, fontsize: 11, color: "#4377a7", fontcolor: "#314e6f", penwidth: 1.4}
+nodes:
+  - {id: blob, label: Blob Storage, description: Incoming PDF invoices, icon: azure.storage.BlobStorage}
+  - {id: event, label: Event Grid, description: BlobCreated events, icon: azure.integration.EventGridTopics}
+  - {id: func, label: Azure Functions, description: Validate invoice fields, icon: azure.compute.FunctionApps}
+  - {id: store, label: Azure SQL, description: Approved invoices, icon: azure.database.SQLDatabases, attrs: {fillcolor: "#edfbf3", color: "#7fb994"}}
+  - {id: review, label: Service Bus, description: Manual review queue, icon: azure.integration.ServiceBus, attrs: {fillcolor: "#fff6e6", color: "#e4b569"}}
+edges:
+  - {from: blob, to: event, label: Publish}
+  - {from: event, to: func, label: Trigger}
+  - {from: func, to: blob, label: Download PDF, attrs: {constraint: false, headport: e, tailport: e}}
+  - {from: func, to: store, label: Valid, color: "#288260"}
+  - {from: func, to: review, label: Missing fields, color: "#bb7523", style: dashed}

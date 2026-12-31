@@ -1,0 +1,84 @@
+{
+  "metadata": {
+    "sources": [
+      {
+        "source": "json",
+        "inputs": [
+          "examples/gallery/backup.json"
+        ]
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "source",
+      "label": "Orders",
+      "description": "Production database",
+      "kind": "aws.rds",
+      "source": "json",
+      "attrs": {}
+    },
+    {
+      "id": "backup",
+      "label": "Nightly export",
+      "description": "Parquet objects",
+      "kind": "aws.s3",
+      "source": "json",
+      "attrs": {}
+    },
+    {
+      "id": "replica",
+      "label": "Secondary copy",
+      "description": "Recovery region",
+      "kind": "aws.s3",
+      "source": "json",
+      "attrs": {}
+    },
+    {
+      "id": "audit",
+      "label": "Validation job",
+      "description": "Check export manifest",
+      "kind": "aws.lambda",
+      "source": "json",
+      "attrs": {}
+    },
+    {
+      "id": "alert",
+      "label": "Operations",
+      "description": "Notify on failure",
+      "kind": "aws.sns",
+      "source": "json",
+      "attrs": {}
+    }
+  ],
+  "edges": [
+    {
+      "src": "source",
+      "dst": "backup",
+      "rel": "snapshot export",
+      "source": "json",
+      "attrs": {}
+    },
+    {
+      "src": "backup",
+      "dst": "replica",
+      "rel": "replication",
+      "source": "json",
+      "attrs": {}
+    },
+    {
+      "src": "backup",
+      "dst": "audit",
+      "rel": "manifest created",
+      "source": "json",
+      "attrs": {}
+    },
+    {
+      "src": "audit",
+      "dst": "alert",
+      "rel": "missing files",
+      "source": "json",
+      "attrs": {}
+    }
+  ]
+}

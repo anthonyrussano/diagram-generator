@@ -212,3 +212,24 @@ def test_summarize_namespace(mock_state, mock_k8s_namespace_state):
     assert len(result["deployments"]) == 1
     assert result["deployments"][0]["name"] == "api-server"
     assert result["deployments"][0]["status"] == "running"
+
+
+@patch("agent_diagrams.live_k8s._collect_live_state")
+def test_live_status_requires_unambiguous_identity(lookup):
+    lookup.return_value = {("prod", "deployment", "api"): "running", ("dev", "pod", "api"): "failed"}
+    spec = {"nodes": [
+        {"id": "api"},
+        {"id": "api-gateway"},
+        {"id": "other", "label": "api\n[live: failed]", "status": "failed",
+         "k8s_resource": {"namespace": "missing", "kind": "Deployment", "name": "api"}},
+        {"id": "prod-api", "label": "API",
+         "k8s_resource": {"namespace": "prod", "kind": "Deployment", "name": "api"}},
+    ]}
+    result = annotate_spec(spec, namespaces=["prod", "dev"])
+    assert all("status" not in node for node in result["nodes"][:3])
+    assert result["nodes"][2]["label"] == "api"
+    assert result["nodes"][3]["status"] == "running"
+
+
+def test_scaled_down_is_not_failed():
+    assert _deployment_status({"spec": {"replicas": 0}, "status": {}}) == "scaled-down"
